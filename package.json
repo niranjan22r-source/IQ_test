@@ -1,0 +1,15 @@
+{
+  "name": "cortexa-adaptive-assessment",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Cortexa — computerised adaptive cognitive assessment with IRT/EAP scoring, confidence intervals and optional AI debrief.",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tests/engine.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "serve": "npx --yes serve -l 4173 . || python3 -m http.server 4173",
+    "check": "node --check assets/js/data.js && node --check assets/js/engine.js && node --check assets/js/charts.js && node --check assets/js/ai.js && node --check assets/js/app.js && npm test"
+  },
+  "keywords": ["iq", "cognitive", "assessment", "irt", "adaptive", "psychometrics"],
+  "license": "MIT"
+}

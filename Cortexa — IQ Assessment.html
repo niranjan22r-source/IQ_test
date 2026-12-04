@@ -1,0 +1,3018 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cortexa — Adaptive Cognitive Assessment</title>
+<meta name="description" content="Cortexa is a computerised adaptive cognitive assessment: 30 IRT-calibrated items across six domains, Bayesian ability estimation with a real confidence interval, and optional AI debrief.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Cortexa — Adaptive Cognitive Assessment">
+<meta property="og:description" content="IRT-scored adaptive IQ-style assessment with percentile, confidence interval, domain profile and AI coach.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%235b5bd6'/><path d='M36 26a12 12 0 0 0-12 12 12 12 0 0 0-8 20 12 12 0 0 0 8 20 12 12 0 0 0 12 4zM64 26a12 12 0 0 1 12 12 12 12 0 0 1 8 20 12 12 0 0 1-8 20 12 12 0 0 1-12 4z' fill='white'/></svg>">
+<style>
+/* ============================================================================
+   Cortexa — design system
+   ========================================================================== */
+
+/* ------------------------------- tokens ---------------------------------- */
+:root {
+  --c1: #5b5bd6;
+  --c1-soft: #ecebff;
+  --c2: #0d9488;
+  --c2-soft: #e2f6f3;
+  --ok: #12996a;
+  --bad: #dc4b45;
+  --warn: #d98218;
+  --grad: linear-gradient(115deg, #5b5bd6 0%, #7c5cf0 45%, #0d9488 130%);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-lg: 26px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .05);
+  --shadow: 0 4px 14px rgba(16, 24, 40, .07), 0 12px 32px rgba(16, 24, 40, .06);
+  --shadow-lg: 0 18px 50px rgba(16, 24, 40, .14);
+  --header-h: 66px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --c1: #8b8bf5;
+  --c1-soft: #23234a;
+  --c2: #2dd4bf;
+  --c2-soft: #10312e;
+  --ok: #34d399;
+  --bad: #f87171;
+  --warn: #fbbf24;
+  --grad: linear-gradient(115deg, #6d6df0 0%, #9a6cf5 45%, #14b8a6 130%);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 6px 22px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 22px 60px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+:root {
+  --bg: #f5f6fb;
+  --surface: #ffffff;
+  --surface-2: #fbfbfe;
+  --ink: #101828;
+  --ink-2: #344054;
+  --muted: #667085;
+  --border: #e6e8f0;
+  --border-2: #d8dbe7;
+  --grid: #eceef6;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c0f16;
+  --surface: #141924;
+  --surface-2: #191f2c;
+  --ink: #eef1f8;
+  --ink-2: #c8d0e0;
+  --muted: #8e99ae;
+  --border: #232a38;
+  --border-2: #2e3646;
+  --grid: #1e2531;
+}
+
+/* ------------------------------- base ------------------------------------ */
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 20px); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.65 "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "tnum" 0;
+  transition: background .35s ease, color .35s ease;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 { line-height: 1.15; letter-spacing: -.022em; margin: 0 0 .5em; font-weight: 700; }
+h1 { font-size: clamp(2.3rem, 5.6vw, 3.7rem); font-weight: 800; letter-spacing: -.035em; }
+h2 { font-size: clamp(1.55rem, 3.2vw, 2.15rem); }
+h3 { font-size: 1.16rem; }
+h4 { font-size: 1rem; }
+p { margin: 0 0 1em; color: var(--muted); }
+a { color: var(--c1); }
+
+.wrap { width: min(1160px, 100% - 44px); margin-inline: auto; }
+.narrow { width: min(760px, 100% - 44px); }
+.section { padding: clamp(56px, 8vw, 96px) 0; }
+.section--alt { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--c1) 5%, transparent)); }
+.section__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; margin-bottom: 34px; }
+.section__head h2 { margin: 0; }
+.section__sub { max-width: 62ch; margin: 10px 0 0; }
+
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.grad {
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  text-transform: uppercase; letter-spacing: .14em; font-size: .72rem; font-weight: 700;
+  color: var(--c1); margin: 0 0 12px;
+}
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--c2); box-shadow: 0 0 0 0 color-mix(in srgb, var(--c2) 60%, transparent); animation: pulse 2.2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* ------------------------------- cards ----------------------------------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.card h3 { margin-bottom: .35em; }
+
+/* ------------------------------ header ----------------------------------- */
+.site-header {
+  position: sticky; top: 0; z-index: 40;
+  height: var(--header-h);
+  display: flex; align-items: center;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.site-header__inner { display: flex; align-items: center; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; letter-spacing: -.02em; cursor: pointer; }
+.brand__mark {
+  width: 36px; height: 36px; border-radius: 11px; background: var(--grad);
+  display: grid; place-items: center; color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--c1) 35%, transparent);
+}
+.brand__mark svg { width: 20px; height: 20px; }
+.site-nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.site-nav a { padding: 8px 13px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: .93rem; font-weight: 500; }
+.site-nav a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.header-actions { display: flex; align-items: center; gap: 8px; margin-left: 8px; }
+
+.iconbtn {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border-radius: 11px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--ink-2); cursor: pointer; font-size: 1rem; transition: .18s;
+}
+.iconbtn svg { width: 18px; height: 18px; }
+.iconbtn:hover { border-color: var(--border-2); transform: translateY(-1px); }
+.iconbtn--on { background: var(--c1); border-color: var(--c1); color: #fff; }
+
+/* ------------------------------ buttons ---------------------------------- */
+.btn {
+  --btn-bg: var(--surface);
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 11px 20px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--btn-bg); color: var(--ink);
+  font: 600 .95rem/1 inherit; font-family: inherit; cursor: pointer;
+  text-decoration: none; transition: transform .16s, box-shadow .16s, border-color .16s, background .16s;
+  box-shadow: var(--shadow-sm);
+}
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn:active { transform: translateY(0) scale(.985); }
+.btn:disabled { opacity: .45; pointer-events: none; }
+.btn--primary { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 8px 22px color-mix(in srgb, var(--c1) 32%, transparent); }
+.btn--ghost { background: transparent; }
+.btn--ghost:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.btn--lg { padding: 14px 26px; font-size: 1rem; border-radius: 14px; }
+.btn--mini { padding: 6px 12px; font-size: .82rem; border-radius: 9px; }
+.btn--block { width: 100%; }
+.btn__meta { font-weight: 500; opacity: .75; font-size: .82em; }
+.btn:focus-visible, .iconbtn:focus-visible, .option:focus-visible, .seg:focus-visible, .qmap__cell:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--c1) 50%, transparent); outline-offset: 2px;
+}
+
+/* ------------------------------- hero ------------------------------------ */
+.hero { position: relative; padding: clamp(48px, 7vw, 88px) 0 clamp(30px, 4vw, 56px); overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: -30% -10% auto -20%; height: 620px; z-index: -1;
+  background:
+    radial-gradient(40% 50% at 20% 30%, color-mix(in srgb, var(--c1) 32%, transparent), transparent 70%),
+    radial-gradient(38% 45% at 78% 22%, color-mix(in srgb, var(--c2) 26%, transparent), transparent 70%);
+  filter: blur(14px); opacity: .85;
+}
+.hero__grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+.hero__copy .lede { font-size: 1.1rem; max-width: 58ch; }
+.hero__actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 18px; }
+.hero__trust { display: flex; gap: 18px; flex-wrap: wrap; font-size: .84rem; color: var(--muted); }
+.hero__trust span { display: inline-flex; align-items: center; gap: 6px; }
+.hero__trust span::before { content: "✓"; color: var(--ok); font-weight: 700; }
+
+.panel-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 26px; box-shadow: var(--shadow-lg);
+}
+.panel-row { display: flex; justify-content: space-between; align-items: baseline; padding: 13px 0; border-bottom: 1px dashed var(--border); }
+.panel-row:last-child { border-bottom: 0; }
+.panel-row span { color: var(--muted); font-size: .92rem; }
+.panel-row b { font-size: 1rem; letter-spacing: -.01em; }
+.panel-note { margin-top: 14px; font-size: .82rem; color: var(--muted); text-align: center; }
+
+/* ------------------------------- steps ----------------------------------- */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+.step { position: relative; padding: 26px 24px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.step__n {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+  background: var(--c1-soft); color: var(--c1); font-weight: 800; margin-bottom: 14px;
+}
+.step p { margin: 0; font-size: .95rem; }
+
+/* ------------------------------ domains ---------------------------------- */
+.grid { display: grid; gap: 18px; }
+.grid--domains { grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); }
+.domain-card { transition: transform .2s, box-shadow .2s, border-color .2s; }
+.domain-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--c1) 30%, var(--border)); }
+.domain-card__icon { font-size: 1.8rem; margin-bottom: 12px; }
+.domain-card p { font-size: .92rem; margin: 0 0 14px; }
+.pill {
+  display: inline-block; padding: 4px 11px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c1) 10%, transparent); color: var(--c1);
+  font-size: .76rem; font-weight: 600;
+}
+
+/* ------------------------------- ai promo -------------------------------- */
+.ai-promo { display: grid; grid-template-columns: 1.1fr .9fr; gap: 44px; align-items: center; }
+.ai-promo__card { position: relative; padding: 30px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+.ai-orb {
+  width: 76px; height: 76px; border-radius: 24px; margin-bottom: 18px;
+  background: var(--grad); box-shadow: 0 12px 30px color-mix(in srgb, var(--c1) 38%, transparent);
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float { 50% { transform: translateY(-9px) rotate(3deg); } }
+.tick-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 11px; }
+.tick-list li { position: relative; padding-left: 28px; color: var(--ink-2); font-size: .95rem; }
+.tick-list li::before {
+  content: "✓"; position: absolute; left: 0; top: 0;
+  width: 19px; height: 19px; border-radius: 50%; background: var(--c2-soft); color: var(--c2);
+  display: grid; place-items: center; font-size: .7rem; font-weight: 800;
+}
+.tick-list--boxed li { padding: 12px 14px 12px 40px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.tick-list--boxed li::before { left: 13px; top: 13px; }
+
+/* -------------------------------- faq ------------------------------------ */
+.faq { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); margin-bottom: 12px; padding: 16px 18px; }
+.faq summary { cursor: pointer; font-weight: 650; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--c1); font-size: 1.3rem; line-height: 1; }
+.faq[open] summary::after { content: "–"; }
+.faq p { margin: 12px 0 0; font-size: .95rem; }
+
+/* ------------------------------ history ---------------------------------- */
+.chart-wrap { width: 100%; overflow-x: auto; }
+.chart { display: block; width: 100%; height: auto; }
+.chart-wrap--radar { display: grid; place-items: center; }
+.chart-radar { max-width: 430px; }
+.axis { stroke: var(--border-2); stroke-width: 1; }
+.axis.grid { stroke: var(--grid); }
+.axis-label { fill: var(--muted); font-size: 10px; font-family: inherit; }
+.chart-value { fill: var(--ink); font-size: 13px; font-weight: 700; font-family: inherit; }
+.radar-grid { fill: none; stroke: var(--grid); stroke-width: 1; }
+.radar-dot { fill: var(--c1); stroke: var(--surface); stroke-width: 2; }
+.radar-label { fill: var(--ink-2); font-size: 11.5px; font-weight: 600; font-family: inherit; }
+.radar-value { fill: var(--muted); font-size: 10.5px; font-family: inherit; }
+.trend-dot { fill: var(--c1); stroke: var(--surface); stroke-width: 2.5; }
+.rt-dot { opacity: .85; }
+.rt-dot.ok { fill: var(--ok); }
+.rt-dot.bad { fill: var(--bad); }
+
+.history-list { margin-top: 18px; border-top: 1px solid var(--border); }
+.history-row { display: grid; grid-template-columns: 120px 62px 1fr auto; gap: 14px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.history-date { color: var(--muted); }
+.history-iq { font-weight: 800; font-size: 1.05rem; }
+.history-meta { color: var(--muted); }
+.history-domains { display: flex; gap: 8px; font-size: .8rem; color: var(--muted); font-style: normal; }
+.history-domains i { font-style: normal; }
+
+/* ------------------------------- test UI --------------------------------- */
+body[data-view="test"] { background: var(--surface-2); }
+body[data-view="test"] .header-actions .btn--primary { display: none; }
+body[data-view="test"] .site-nav { opacity: .35; pointer-events: none; }
+.testwrap { width: min(1240px, 100% - 40px); margin: 26px auto 60px; display: grid; grid-template-columns: 286px 1fr; gap: 26px; align-items: start; }
+
+.rail { position: sticky; top: calc(var(--header-h) + 22px); display: grid; gap: 14px; }
+.rail__block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); }
+.rail__block h4 { margin: 0 0 12px; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.rail__note { font-size: .8rem; margin: 10px 0 0; line-height: 1.5; }
+.rail__timer { display: grid; justify-items: center; gap: 14px; }
+.rail__meta { display: flex; gap: 22px; justify-content: center; }
+.rail__meta b { display: block; font-size: 1.15rem; line-height: 1.2; }
+.rail__meta small { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; }
+.rail__block--actions { display: grid; gap: 9px; }
+
+.timer-ring {
+  --frac: 1;
+  width: 128px; height: 128px; border-radius: 50%;
+  background: conic-gradient(var(--c1) calc(var(--frac) * 360deg), var(--grid) 0);
+  display: grid; place-items: center;
+  transition: background .5s linear;
+}
+.timer-ring__inner {
+  width: 106px; height: 106px; border-radius: 50%; background: var(--surface);
+  display: grid; place-items: center; align-content: center; gap: 2px;
+}
+.timer { font: 700 1.7rem/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: -.02em; }
+.timer small { color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; }
+.timer--warn { color: var(--warn); }
+.timer--crit { color: var(--bad); animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .55; } }
+
+.level { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: .82rem; font-weight: 700; }
+.level--lv1 { background: var(--c2-soft); color: var(--c2); }
+.level--lv2 { background: var(--c1-soft); color: var(--c1); }
+.level--lv3 { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+
+.dc { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.dc li { display: grid; grid-template-columns: 1fr 60px 34px; gap: 8px; align-items: center; font-size: .82rem; }
+.dc__name { color: var(--ink-2); }
+.dc__bar { height: 6px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.dc__bar i { display: block; height: 100%; background: var(--grad); border-radius: 999px; transition: width .4s; }
+.dc__num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.qstage { display: grid; gap: 18px; }
+.qstage__head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.qstage__crumb { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border); font-size: .78rem; color: var(--muted); font-weight: 600;
+}
+.chip--domain { background: var(--c1-soft); border-color: transparent; color: var(--c1); }
+.chip--diff { background: color-mix(in srgb, var(--c2) 12%, transparent); border-color: transparent; color: var(--c2); }
+
+.progress { height: 8px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--grad); border-radius: 999px; transition: width .4s; }
+
+.qcard { padding: clamp(24px, 3vw, 38px); }
+.qcard__q { font-size: clamp(1.2rem, 2.3vw, 1.62rem); font-weight: 700; line-height: 1.38; margin-bottom: 24px; }
+.qcard__hint { margin: 20px 0 0; font-size: .82rem; }
+kbd {
+  font: 600 .74rem/1 ui-monospace, Menlo, monospace; padding: 3px 6px; border-radius: 6px;
+  background: var(--surface-2); border: 1px solid var(--border-2); color: var(--ink-2);
+}
+
+.options { display: grid; gap: 11px; }
+.option {
+  display: grid; grid-template-columns: 38px 1fr 24px; align-items: center; gap: 14px;
+  width: 100%; text-align: left; padding: 15px 16px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+  font: 500 1.02rem/1.5 inherit; font-family: inherit; cursor: pointer; transition: .16s;
+}
+.option:hover { border-color: color-mix(in srgb, var(--c1) 45%, var(--border)); background: var(--surface-2); transform: translateX(3px); }
+.option__key {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--border); font-weight: 700; color: var(--muted);
+}
+.option__mark { color: var(--c1); font-weight: 800; text-align: center; }
+.option--selected { border-color: var(--c1); background: color-mix(in srgb, var(--c1) 7%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c1) 14%, transparent); }
+.option--selected .option__key { background: var(--c1); border-color: var(--c1); color: #fff; }
+
+.qstage__foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+.qmap__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.qmap__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 8px; }
+.qmap__cell {
+  aspect-ratio: 1; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--muted); font: 600 .85rem/1 inherit; font-family: inherit; cursor: pointer; transition: .15s;
+}
+.qmap__cell:hover { border-color: var(--c1); }
+.qmap__cell--done { background: var(--c1); border-color: var(--c1); color: #fff; }
+.qmap__cell--current { outline: 2.5px solid var(--c2); outline-offset: 1px; }
+.qmap__cell--flag { box-shadow: inset 0 0 0 2.5px var(--warn); }
+.qmap__legend { display: flex; gap: 16px; margin-top: 14px; font-size: .8rem; color: var(--muted); flex-wrap: wrap; }
+.qmap__legend span { display: inline-flex; align-items: center; gap: 7px; }
+.lg { width: 11px; height: 11px; border-radius: 4px; display: inline-block; }
+.lg--done { background: var(--c1); }
+.lg--flag { background: var(--surface); box-shadow: inset 0 0 0 2px var(--warn); }
+.lg--cur { background: var(--surface); outline: 2px solid var(--c2); outline-offset: 1px; }
+
+/* ----------------------------- results ----------------------------------- */
+.results { padding: clamp(30px, 5vw, 56px) 0 70px; }
+.results__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 22px; flex-wrap: wrap; margin-bottom: 26px; }
+.results__head h1 { font-size: clamp(1.9rem, 4vw, 2.7rem); margin: 0; }
+.results__actions { display: flex; gap: 9px; flex-wrap: wrap; }
+
+.score-grid { display: grid; grid-template-columns: 1.35fr .85fr; gap: 18px; margin-bottom: 18px; }
+.score-card { display: grid; gap: 16px; }
+.score-card__top { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.score-card__num { font-size: 4.6rem; font-weight: 800; line-height: .92; letter-spacing: -.05em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.score-card__label { font-weight: 700; color: var(--ink-2); }
+.score-card__meta { display: flex; gap: 26px; }
+.score-card__meta b { display: block; font-size: 1.25rem; line-height: 1.2; }
+.score-card__meta small { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; }
+.score-card__note { font-size: .93rem; margin: 0; }
+
+.stat-card { display: grid; gap: 14px; align-content: start; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px; }
+.stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+.stat b { display: block; font-size: 1.3rem; line-height: 1.25; letter-spacing: -.02em; }
+.stat small { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; }
+.stat-strip { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat-strip .stat { min-width: 96px; }
+
+.flags { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.flag { padding: 11px 13px; border-radius: var(--radius-sm); font-size: .87rem; border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); color: var(--ink-2); }
+.flag--high { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, transparent); }
+.flag--low { border-left-color: var(--muted); background: var(--surface-2); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+
+.tablecard { margin-bottom: 18px; }
+.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.table th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); padding: 0 10px 10px; font-weight: 700; }
+.table td { padding: 11px 10px; border-top: 1px solid var(--border); vertical-align: middle; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.td-domain { display: flex; align-items: center; gap: 12px; }
+.td-domain small { display: block; color: var(--muted); font-size: .78rem; }
+.dom-dot { font-size: 1.35rem; }
+.mini-bar { width: 120px; height: 7px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.mini-bar i { display: block; height: 100%; background: var(--grad); border-radius: 999px; }
+.strengths { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.strength { padding: 13px 15px; border-radius: var(--radius-sm); border-left: 3px solid var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+.strength--down { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); }
+.strength b { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.strength span { font-weight: 650; }
+
+.diff-chart { display: grid; gap: 7px; }
+.diff-row { display: grid; grid-template-columns: 74px 1fr 1fr 52px; gap: 9px; align-items: center; font-size: .82rem; }
+.diff-label { color: var(--muted); }
+.diff-bar { height: 9px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.diff-bar i { display: block; height: 100%; border-radius: 999px; }
+.diff-bar i.ok { background: var(--ok); }
+.diff-bar i.bad { background: var(--bad); }
+.diff-num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.diff-legend { display: flex; gap: 16px; margin-top: 12px; font-size: .8rem; color: var(--muted); }
+.diff-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.diff-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.diff-legend i.ok { background: var(--ok); }
+.diff-legend i.bad { background: var(--bad); }
+
+/* ------------------------------ AI card ----------------------------------- */
+.aicard { margin-bottom: 18px; }
+.aicard__head { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 16px; }
+.aicard__head h3 { margin: 0; }
+.aicard__actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.aiout { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 18px; background: var(--surface-2); margin-bottom: 18px; }
+.aiout h3 { font-size: 1.02rem; margin: 18px 0 8px; }
+.aiout h3:first-child { margin-top: 0; }
+.aiout h4 { font-size: .95rem; margin: 16px 0 6px; color: var(--c1); }
+.aiout p { font-size: .94rem; margin: 0 0 10px; }
+.aiout ul, .aiout ol { margin: 0 0 12px; padding-left: 20px; color: var(--ink-2); font-size: .94rem; }
+.aiout li { margin-bottom: 6px; }
+.aiout strong { color: var(--ink); }
+.aiout code { background: var(--grid); padding: 2px 6px; border-radius: 6px; font-size: .86em; }
+.aiout .quote { display: block; border-left: 3px solid var(--c1); padding-left: 12px; color: var(--muted); font-style: italic; }
+.aiout blockquote { margin: 0 0 10px; padding: 10px 14px; border-left: 3px solid var(--c1); background: color-mix(in srgb, var(--c1) 7%, transparent); border-radius: 0 10px 10px 0; color: var(--ink-2); font-size: .92rem; }
+.bubble blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--c1); color: var(--muted); }
+.aiout__badge { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+.aiout__badge--ai { background: var(--c1-soft); color: var(--c1); }
+.aiout__badge--offline { background: var(--c2-soft); color: var(--c2); }
+.aiout__badge--error { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.loading { display: flex; align-items: center; gap: 12px; justify-content: center; padding: 26px; }
+.spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--grid); border-top-color: var(--c1); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.chat { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.chat__log { max-height: 320px; overflow-y: auto; padding: 16px; display: grid; gap: 12px; background: var(--surface-2); }
+.bubble { padding: 12px 14px; border-radius: var(--radius-sm); font-size: .93rem; max-width: 88%; }
+.bubble p { margin: 0 0 8px; color: var(--ink-2); }
+.bubble ul, .bubble ol { margin: 0 0 8px; padding-left: 18px; color: var(--ink-2); }
+.bubble--user { background: var(--c1); color: #fff; margin-left: auto; }
+.bubble--user p { color: #fff; }
+.bubble--assistant { background: var(--surface); border: 1px solid var(--border); }
+.chat__form { display: flex; gap: 9px; padding: 12px; border-top: 1px solid var(--border); background: var(--surface); }
+.chat__form input {
+  flex: 1; padding: 11px 14px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--ink); font: 400 .94rem inherit; font-family: inherit;
+}
+.chat__form input:focus { outline: 2px solid color-mix(in srgb, var(--c1) 45%, transparent); outline-offset: 1px; border-color: var(--c1); }
+
+.warn { border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent); font-size: .9rem; margin-bottom: 26px; }
+.warn b { color: var(--ink); }
+
+.reviews { margin-top: 34px; }
+.reviews__list { display: grid; gap: 12px; }
+.segmented { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.seg { padding: 7px 14px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font: 600 .88rem inherit; font-family: inherit; cursor: pointer; }
+.seg--on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+.review { border: 1px solid var(--border); border-left: 3px solid var(--border-2); border-radius: var(--radius-sm); padding: 16px 18px; background: var(--surface); }
+.review--ok { border-left-color: var(--ok); }
+.review--bad { border-left-color: var(--bad); }
+.review__head { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+.review h4 { margin: 0 0 8px; font-size: 1rem; line-height: 1.45; }
+.review__ans { display: flex; gap: 18px; flex-wrap: wrap; font-size: .9rem; font-weight: 600; }
+.review__why { margin: 10px 0 0; font-size: .9rem; }
+
+/* ------------------------------- modal ------------------------------------ */
+.modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(8, 10, 20, .58); backdrop-filter: blur(4px); animation: fade .18s ease; }
+@keyframes fade { from { opacity: 0; } }
+.modal__panel {
+  width: min(560px, 100%); max-height: 88vh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 28px; box-shadow: var(--shadow-lg); animation: rise .22s cubic-bezier(.2, .9, .3, 1);
+}
+.modal__panel--wide { width: min(680px, 100%); }
+@keyframes rise { from { transform: translateY(14px); opacity: .6; } }
+.modal__actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; flex-wrap: wrap; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+.field input, .field select {
+  width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--ink); font: 400 .94rem inherit; font-family: inherit;
+}
+.field input:focus, .field select:focus { outline: 2px solid color-mix(in srgb, var(--c1) 45%, transparent); outline-offset: 1px; border-color: var(--c1); }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: .93rem; color: var(--ink-2); cursor: pointer; }
+.check input { margin-top: 3px; accent-color: var(--c1); width: 17px; height: 17px; }
+
+/* ------------------------------- toast ------------------------------------ */
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+  background: var(--ink); color: var(--bg); padding: 12px 22px; border-radius: 999px;
+  font-size: .9rem; font-weight: 600; z-index: 120; box-shadow: var(--shadow-lg);
+  animation: toastin .25s cubic-bezier(.2, .9, .3, 1);
+}
+.toast--ok { background: var(--ok); color: #fff; }
+.toast--warn { background: var(--warn); color: #fff; }
+.toast--error { background: var(--bad); color: #fff; }
+.toast--info { background: var(--c1); color: #fff; }
+.toast--out { opacity: 0; transition: opacity .4s; }
+@keyframes toastin { from { transform: translate(-50%, 16px); opacity: 0; } }
+
+.empty { padding: 80px 0; text-align: center; color: var(--muted); }
+
+/* ----------------------------- responsive --------------------------------- */
+@media (max-width: 1000px) {
+  .hero__grid, .ai-promo, .score-grid, .two-col { grid-template-columns: 1fr; }
+  .testwrap { grid-template-columns: 1fr; }
+  .rail { position: static; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+@media (max-width: 720px) {
+  .site-nav { display: none; }
+  .history-row { grid-template-columns: 1fr auto; gap: 6px; }
+  .history-meta, .history-domains { grid-column: 1 / -1; }
+  .score-card__meta { gap: 18px; }
+  .strengths { grid-template-columns: 1fr; }
+  .table { font-size: .84rem; }
+  .mini-bar { width: 60px; }
+}
+
+/* -------------------------------- print ----------------------------------- */
+@media print {
+  .site-header, .results__actions, .aicard__actions, .chat, .btn, .toast, .reviews .segmented { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; border: 1px solid #d7dae4; break-inside: avoid; }
+  .results { padding: 0; }
+  .chart-wrap { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+</style>
+<script>
+  try {
+    var t = localStorage.getItem('cortexa.theme');
+    document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
+</head>
+<body data-view="home">
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <div class="brand" data-act="brand" role="button" tabindex="0" aria-label="Cortexa home">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>
+        </svg>
+      </span>
+      Cortexa
+    </div>
+    <nav class="site-nav">
+      <a href="#how">Method</a>
+      <a href="#domains">Domains</a>
+      <a href="#ai">AI</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <button class="iconbtn" id="themeBtn" data-act="theme" aria-label="Toggle colour theme"></button>
+      <button class="btn btn--primary" data-act="intro">Start assessment</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="section" style="padding-block:40px">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:.86rem">
+    <div>
+      <b>Cortexa</b> — adaptive cognitive screening for self-assessment and learning.<br>
+      Not a clinical, diagnostic, or professionally-normed instrument.
+    </div>
+    <div class="muted">Sessions, history and AI keys stay in this browser.</div>
+  </div>
+</footer>
+
+<script>
+/* assets/js/data.js */
+/* ============================================================================
+ * Cortexa — Item bank & domain metadata
+ * ----------------------------------------------------------------------------
+ * Each item carries Item Response Theory (IRT) parameters used by the scoring
+ * engine:
+ *   b = difficulty (location on the logit scale; higher = harder)
+ *   a = discrimination (how well the item separates weaker/stronger testees)
+ *
+ * Tier 1 (b ~ -1.4 .. -0.9) = easy, Tier 2 (b ~ -0.3 .. 0.4) = medium,
+ * Tier 3 (b ~ 0.7 .. 1.6) = hard. The adaptive engine selects items to
+ * maximise Fisher information at the current ability estimate, so the bank
+ * must span the full ability range.
+ * ==========================================================================*/
+(function (root) {
+  'use strict';
+
+  var DOMAINS = {
+    L: {
+      key: 'L', name: 'Logical Reasoning', short: 'Logical', icon: '🧩',
+      desc: 'Deductive validity, set relations, conditionals and ordering.',
+      tip: 'Translate every statement into a formal relation before you look at the answers. Ask "must be true?", not "could be true?".',
+      train: 'Practise with set diagrams (Euler circles), truth tables for conditionals and "ordering puzzles" that need a full position grid.'
+    },
+    N: {
+      key: 'N', name: 'Numerical Reasoning', short: 'Numerical', icon: '🔢',
+      desc: 'Sequences, arithmetic relationships and quantitative structure.',
+      tip: 'Compute first differences, then second differences. Check ratios, squares/cubes and alternating rules before guessing.',
+      train: 'Drill difference tables, Fibonacci-style recurrences and mixed-operation series daily for two weeks.'
+    },
+    P: {
+      key: 'P', name: 'Pattern Recognition', short: 'Pattern', icon: '🔷',
+      desc: 'Abstract structure, interleaved sequences and coded relationships.',
+      tip: 'Look for interleaved (odd/even position) patterns and for units that repeat. Test your rule against every given term.',
+      train: 'Practise series with two interleaved rules, letter/symbol codes and look-and-say style transformations.'
+    },
+    S: {
+      key: 'S', name: 'Spatial Reasoning', short: 'Spatial', icon: '🧊',
+      desc: 'Mental rotation, mirroring, unfolding and 3-D counting.',
+      tip: 'Sketch and label the object, count faces systematically (vertices → edges → faces) and rotate in 90° steps.',
+      train: 'Work through cube-net, painted-cube, mirror-image and mental-rotation items; always draw a quick sketch.'
+    },
+    V: {
+      key: 'V', name: 'Verbal Reasoning', short: 'Verbal', icon: '💬',
+      desc: 'Analogies, word relationships, vocabulary and category logic.',
+      tip: 'Name the relationship in the first pair ("is a tool used for…") before you search for the second half.',
+      train: 'Learn high-frequency Greek/Latin roots and drill analogies and odd-one-out items in timed blocks.'
+    },
+    M: {
+      key: 'M', name: 'Quantitative Reasoning', short: 'Quantitative', icon: '➗',
+      desc: 'Percentages, ratios, rates, probability and applied algebra.',
+      tip: 'Convert the word problem into an equation before computing. Watch for percentage increases applied to a changed base.',
+      train: 'Rehearse percentage chains, rates/work problems, probability trees and ratio partitioning.'
+    }
+  };
+
+  /* [id, domain, tier, b, a, prompt, options, correctIndex, explanation] */
+  var ROWS = [
+    /* ------------------------------- LOGICAL ------------------------------ */
+    ['L01', 'L', 1, -1.30, 1.00, 'All bloops are razzies and all razzies are lazzies. Are all bloops definitely lazzies?',
+      ['Yes', 'No', 'Only some', 'Cannot tell'], 0,
+      'Membership passes along the chain: bloops ⊂ razzies ⊂ lazzies, so every bloop is a lazzie.'],
+    ['L02', 'L', 2, 0.10, 1.40, 'Some artists are chefs. No chefs are pilots. Which statement must be true?',
+      ['All artists are pilots', 'Some artists are not pilots', 'No artists are chefs', 'Some pilots are artists'], 1,
+      'The artists who are chefs cannot be pilots, so at least some artists are not pilots. Nothing more is forced.'],
+    ['L03', 'L', 1, -1.20, 1.10, 'Tom is taller than Sam, Sam is taller than Ray, and Ray is taller than Kim. Who is the shortest?',
+      ['Tom', 'Sam', 'Ray', 'Kim'], 3,
+      'Ordering: Tom > Sam > Ray > Kim.'],
+    ['L04', 'L', 2, -0.10, 1.50, 'If it rains, the ground gets wet. The ground is wet. What can you conclude?',
+      ['It rained', 'Nothing for certain', 'It did not rain', 'The ground is dry'], 1,
+      'Affirming the consequent: something else (a sprinkler, a leak) could have wet the ground.'],
+    ['L05', 'L', 2, 0.20, 1.40, 'Anna is 3rd from the front of a line and 4th from the back. How many people are in the line?',
+      ['5', '6', '7', '8'], 1,
+      '3 + 4 − 1 = 6, because Anna is counted twice.'],
+    ['L06', 'L', 2, 0.00, 1.30, 'All engineers are analysts. Some analysts are managers. Which statement must be true?',
+      ['All engineers are managers', 'Some engineers are managers', 'No engineers are managers', 'Nothing must be true'], 3,
+      'The two premises never connect the engineers to the managers, so no specific relationship is forced.'],
+    ['L07', 'L', 2, 0.20, 1.50, 'If the alarm is switched off, the door is unlocked. The door is locked. What must be true?',
+      ['The alarm is switched on', 'The door is broken', 'The alarm is faulty', 'Nothing can be concluded'], 0,
+      'Modus tollens: alarm off → unlocked. Door locked means "not unlocked", so the alarm cannot be off.'],
+    ['L08', 'L', 3, 1.10, 1.60, 'Only members with a valid pass may enter the hall. Priya did not enter the hall. Which statement must be true?',
+      ['Priya had no pass', 'Priya had a pass', 'Nothing must be true', 'Priya is not a member'], 2,
+      'The rule only states that entry requires a pass. Someone with a pass may simply not have entered, so nothing follows.'],
+    ['L09', 'L', 2, 0.10, 1.40, 'Five runners A–E finish a race. B finishes after A. C finishes before D. E finishes last. A finishes before C. Which statement must be true?',
+      ['A finishes before D', 'B finishes before D', 'C finishes before B', 'D finishes last'], 0,
+      'A < C < D holds, so A must precede D. The position of B relative to D is not determined.'],
+    ['L10', 'L', 3, 1.20, 1.60, 'Six runners finish a race. Cai is 4th, Eli is immediately behind Cai, Fay is last, Ana is ahead of Ben but not immediately, and Dee is ahead of Ben. Who is 3rd?',
+      ['Ana', 'Ben', 'Cai', 'Dee'], 1,
+      'Cai = 4th, Eli = 5th, Fay = 6th. In positions 1–3, Ana must be 1st and Ben 3rd (they cannot be adjacent), leaving Dee 2nd.'],
+    ['L11', 'L', 3, 1.30, 1.50, 'No P are Q. Some R are P. Which statement must be true?',
+      ['No R are Q', 'All R are Q', 'Some Q are R', 'Nothing must be true'], 0,
+      'R ⊂ P and P ⊂ ¬Q, therefore R ⊂ ¬Q: no R can be a Q.'],
+    ['L12', 'L', 3, 1.00, 1.40, 'Some philosophers are poets. All poets are dreamers. No dreamers are practical. Which statement must be true?',
+      ['All philosophers are practical', 'Some philosophers are not practical', 'All poets are philosophers', 'Some practical people are poets'], 1,
+      'The philosophers who are poets are dreamers, and no dreamer is practical — so some philosophers are not practical.'],
+    ['L13', 'L', 2, -0.20, 1.50, 'If the code is valid then the account is active. The account is not active. Which statement must be true?',
+      ['The code is not valid', 'The code is valid', 'The account is frozen', 'Nothing must be concluded'], 0,
+      'Modus tollens again: valid code → active account; the account is not active, so the code is not valid.'],
+    ['L14', 'L', 3, 1.15, 1.65, 'In a group of eight people, every person is either honest or a liar; honest people always tell the truth and liars always lie. Ana says "There are an even number of people here." Ben says "Ana is lying." Bea says "Ben is lying." How many of the three statements are true?',
+      ['1', '2', '3', 'Cannot be determined'], 1,
+      'Eight is even, so Ana tells the truth. Ben\'s claim that Ana lies is false, so Ben lies. Bea\'s claim that Ben lies is true, so Bea tells the truth. Two statements are true.'],
+    ['L15', 'L', 3, 1.40, 1.70, 'Nora always lies on Tuesdays and always tells the truth on every other day. Today Nora says "Today is Tuesday." What day is today?',
+      ['Monday', 'Tuesday', 'Friday', 'No consistent answer'], 3,
+      'If today were Tuesday she would lie and deny it; if it were not Tuesday she would truthfully deny it. Either way the statement would be false, so no day is consistent.'],
+
+    /* ------------------------------ NUMERICAL ----------------------------- */
+    ['N01', 'N', 1, -1.30, 1.00, 'What number completes the series: 2, 6, 12, 20, 30, ?',
+      ['40', '42', '44', '36'], 1,
+      'Differences grow by 2 (4, 6, 8, 10, 12), so 30 + 12 = 42.'],
+    ['N02', 'N', 1, -1.20, 1.05, 'What number completes the series: 1, 1, 2, 3, 5, 8, ?',
+      ['11', '12', '13', '14'], 2,
+      'Each term is the sum of the two before it: 5 + 8 = 13.'],
+    ['N03', 'N', 2, 0.00, 1.30, 'What number completes the series: 3, 6, 11, 18, 27, ?',
+      ['36', '38', '40', '42'], 1,
+      'The sequence follows n² + 2, giving 6² + 2 = 38.'],
+    ['N04', 'N', 1, -1.40, 1.00, 'What number completes the series: 100, 50, 25, 12.5, ?',
+      ['6.25', '7.5', '5', '10'], 0,
+      'Each term is exactly half of the one before it: 12.5 ÷ 2 = 6.25.'],
+    ['N05', 'N', 1, -1.10, 1.15, 'Which number completes the series: 2, 3, 5, 7, 11, ?',
+      ['12', '13', '14', '15'], 1,
+      'These are consecutive prime numbers; the next prime is 13.'],
+    ['N06', 'N', 2, 0.10, 1.25, 'What number completes the series: 3, 6, 12, 24, 48, ?',
+      ['96', '84', '72', '100'], 0,
+      'Each term is doubled: 48 × 2 = 96.'],
+    ['N07', 'N', 2, 0.30, 1.40, 'What number completes the series: 2, 3, 5, 9, 17, ?',
+      ['33', '25', '30', '34'], 0,
+      'The rule is ×2 − 1: 2→3→5→9→17→33.'],
+    ['N08', 'N', 2, 0.20, 1.35, 'What number completes the series: 7, 11, 16, 22, 29, ?',
+      ['36', '37', '38', '40'], 1,
+      'Differences increase by 1 each step (+4, +5, +6, +7), so the next gap is +8: 29 + 8 = 37.'],
+    ['N09', 'N', 3, 0.90, 1.60, 'What number completes the series: 6, 11, 20, 33, 50, ?',
+      ['69', '71', '73', '77'], 1,
+      'Differences are +5, +9, +13, +17 (each +4), so the next difference is 21: 50 + 21 = 71.'],
+    ['N10', 'N', 3, 1.00, 1.50, 'What number completes the series: 2, 3, 5, 9, 17, 33, ?',
+      ['65', '64', '49', '66'], 0,
+      'Each term is double the previous minus one: 33 × 2 − 1 = 65.'],
+    ['N11', 'N', 3, 1.00, 1.50, 'What number completes the series: 1, 2, 6, 24, 120, ?',
+      ['240', '360', '720', '600'], 2,
+      'These are factorials (1!, 2!, 3!, 4!, 5!), so the next term is 6! = 720.'],
+    ['N12', 'N', 2, 0.30, 1.30, 'What number completes the series: 12, 20, 30, 42, 56, ?',
+      ['70', '72', '74', '80'], 1,
+      'Differences are +8, +10, +12, +14, so the next gap is +16: 56 + 16 = 72.'],
+    ['N13', 'N', 3, 0.90, 1.55, 'What number completes the series: 3, 7, 15, 31, 63, ?',
+      ['95', '126', '127', '129'], 2,
+      'Each term is double plus one: 63 × 2 + 1 = 127.'],
+    ['N14', 'N', 3, 1.30, 1.70, 'What number completes the series: 1, 11, 21, 1211, 111221, ?',
+      ['312211', '111221', '121121', '31221'], 0,
+      'It is the look-and-say sequence: "three 1s, two 2s, one 1" gives 312211.'],
+    ['N15', 'N', 3, 0.80, 1.45, 'A number is doubled, then 5 is subtracted, then the result is divided by 3 to give 7. What was the original number?',
+      ['11', '13', '16', '26'], 1,
+      '(2x − 5) ÷ 3 = 7 → 2x − 5 = 21 → x = 13.'],
+
+    /* ------------------------------- PATTERN ------------------------------ */
+    ['P01', 'P', 1, -1.30, 1.00, 'Which symbol completes the series: ▲ ■ ● ▲ ■ ● ▲ ■ ?',
+      ['▲', '■', '●', '◆'], 2,
+      'The repeating unit is ▲ ■ ●.'],
+    ['P02', 'P', 1, -1.20, 1.00, 'Which symbol completes the series: 🔴 🔵 🔵 🔴 🔵 🔵 🔴 ?',
+      ['🔴', '🔵', '🟢', '🟡'], 1,
+      'The unit is red, blue, blue — two blues follow each red.'],
+    ['P03', 'P', 2, 0.10, 1.30, 'Which pair completes the series: AZ, BY, CX, DW, ?',
+      ['EV', 'EU', 'FV', 'DV'], 0,
+      'The first letter moves forward while the second moves backward: EV.'],
+    ['P04', 'P', 1, -1.30, 1.05, 'Which pair completes the series: 1A, 2B, 3C, 4D, ?',
+      ['4E', '5D', '5E', '6E'], 2,
+      'Number and letter both advance by one: 5E.'],
+    ['P05', 'P', 1, -1.10, 1.10, 'Which letter completes the series: Z, X, V, T, ?',
+      ['S', 'R', 'Q', 'P'], 1,
+      'Skip one letter backwards each time: T → R.'],
+    ['P06', 'P', 2, 0.00, 1.25, 'Which pair completes the series: AC, DF, GI, JL, ?',
+      ['MN', 'MO', 'NO', 'MP'], 1,
+      'Each step advances both letters by three: A→D, C→F … so JL → MO.'],
+    ['P07', 'P', 2, 0.20, 1.20, 'Which number completes the series: 2, 4, 8, 16, 32, ?',
+      ['64', '48', '96', '128'], 0,
+      'Each term doubles: 32 × 2 = 64.'],
+    ['P08', 'P', 2, 0.20, 1.30, 'Which letter completes the series: A, C, F, J, O, ?',
+      ['T', 'U', 'V', 'W'], 1,
+      'Gaps grow by one (+2, +3, +4, +5), so the next gap is +6: O → U.'],
+    ['P09', 'P', 2, -0.10, 1.20, 'Which number completes the series: 12, 24, 48, 96, ?',
+      ['144', '192', '168', '288'], 1,
+      'Each term doubles: 96 × 2 = 192.'],
+    ['P10', 'P', 3, 1.00, 1.55, 'Which number completes the series: 2, 9, 4, 16, 6, 25, 8, ?',
+      ['32', '36', '40', '64'], 1,
+      'Two interleaved rules: odd positions 2, 4, 6, 8 (×2) and even positions 9, 16, 25, 36 (squares).'],
+    ['P11', 'P', 3, 0.90, 1.45, 'Which letter completes the series: F, I, L, O, R, ?',
+      ['U', 'S', 'T', 'V'], 0,
+      'The letters advance by three each time: R → U.'],
+    ['P12', 'P', 3, 1.10, 1.60, 'Which letter completes the series: R, R, L, L, U, U, ?',
+      ['D', 'R', 'L', 'U'], 0,
+      'Letters step backwards two places and repeat twice: R, R, L, L, U, U, D.'],
+    ['P13', 'P', 3, 1.00, 1.50, 'Which pair completes the series: AZ, BA, CB, DC, ?',
+      ['ED', 'DE', 'FE', 'EC'], 0,
+      'The first letter advances by one while the second retreats by one: DC → ED.'],
+    ['P14', 'P', 3, 1.20, 1.65, 'Which number completes the series: 1, 3, 2, 6, 4, 12, 8, ?',
+      ['16', '24', '20', '32'], 1,
+      'Interleaved: odd positions double (1, 2, 4, 8) and even positions triple (3, 6, 12, 24).'],
+    ['P15', 'P', 3, 1.00, 1.50, 'Which group completes the series: ABB, BCC, CDD, ?',
+      ['DDE', 'DEE', 'EDD', 'EEE'], 1,
+      'The first letter advances one step and the second two letters repeat the first: DEE.'],
+
+    /* ------------------------------- SPATIAL ------------------------------ */
+    ['S01', 'S', 1, -1.40, 1.00, 'How many edges does a cube have?',
+      ['8', '10', '12', '14'], 2,
+      'A cube has 12 edges, 8 corners and 6 faces.'],
+    ['S02', 'S', 1, -1.30, 1.05, 'An arrow points up. It is rotated 90° clockwise. Where does it point?',
+      ['Left', 'Right', 'Down', 'Up'], 1,
+      'A clockwise quarter turn takes up to right.'],
+    ['S03', 'S', 2, 0.00, 1.30, 'A clock seen in a mirror appears to show exactly 3:00. What is the real time?',
+      ['3:00', '6:00', '9:00', '12:00'], 2,
+      'A mirror swaps left and right, so 3 appears where 9 is.'],
+    ['S04', 'S', 3, 1.20, 1.60, 'A 3×3×3 cube is painted red outside, then cut into 27 small cubes. How many have exactly two red faces?',
+      ['8', '12', '6', '24'], 1,
+      'Edge-middle cubes have exactly two painted faces: 12 edges × 1 cube = 12.'],
+    ['S05', 'S', 2, 0.30, 1.40, 'Lowercase "b" is reflected in a vertical mirror (left–right). What letter appears?',
+      ['p', 'q', 'd', 'b'], 2,
+      'Flipping left to right moves the bowl to the opposite side: d.'],
+    ['S06', 'S', 2, 0.00, 1.25, 'An arrow points north. It is rotated 45° clockwise. Which direction does it point?',
+      ['North-east', 'North-west', 'South-east', 'South-west'], 0,
+      'Rotating north clockwise by 45° points north-east.'],
+    ['S07', 'S', 1, -1.40, 1.05, 'In a cube, how many other faces touch any given face?',
+      ['3', '4', '5', '6'], 1,
+      'Each face touches the four faces that surround it; the opposite face does not touch it.'],
+    ['S08', 'S', 2, 0.20, 1.35, 'A shape is reflected across a vertical line and then across a horizontal line. What is the net effect?',
+      ['A 180° rotation', 'A left–right flip', 'A top–bottom flip', 'No change'], 0,
+      'Two reflections across perpendicular axes compose to a 180° rotation.'],
+    ['S09', 'S', 3, 1.00, 1.50, 'A 3×3×3 cube is painted red outside, then cut into 27 small cubes. How many small cubes have at least one red face?',
+      ['19', '26', '25', '27'], 1,
+      'Only the hidden centre cube is unpainted, so 27 − 1 = 26 are painted.'],
+    ['S10', 'S', 3, 1.10, 1.55, 'A 4×4×4 cube is painted, then cut into 64 small cubes. How many have exactly three painted faces?',
+      ['8', '12', '16', '24'], 0,
+      'Only the 8 corner cubes have exactly three painted faces.'],
+    ['S11', 'S', 3, 1.30, 1.70, 'One cube shows top = 1, front = 2, right = 3. Another cube shows top = 3, front = 1, right = 2. Could these be the same cube?',
+      ['Yes', 'No', 'Cannot tell', 'Only if one cube is mirrored'], 0,
+      'The cyclic order of faces around the shared corner is (1, 2, 3) in both views — a rotation, not a mirror.'],
+    ['S12', 'S', 3, 1.20, 1.60, 'A clock seen in a mirror appears to show 2:35. What is the real time?',
+      ['9:25', '7:35', '4:45', '2:35'], 0,
+      'Mirror time + real time = 12:00, so the real time is 12:00 − 2:35 = 9:25.'],
+    ['S13', 'S', 2, 0.10, 1.35, 'Lowercase "p" is reflected in a vertical mirror (left–right). What letter appears?',
+      ['q', 'd', 'b', 'p'], 0,
+      'The descender moves to the other side, producing q.'],
+    ['S14', 'S', 2, 0.20, 1.35, 'On a standard die, opposite faces always add up to 7. If 2 is on top and 4 is in front, what number is on the bottom?',
+      ['5', '3', '1', '6'], 0,
+      'The face opposite 2 is 5, so 5 is on the bottom.'],
+    ['S15', 'S', 3, 1.00, 1.45, 'How many squares of any size are there in a 3×3 grid of dots?',
+      ['14', '13', '12', '16'], 0,
+      '9 small + 4 medium (2×2) + 1 large (3×3) = 14.'],
+
+    /* -------------------------------- VERBAL ------------------------------ */
+    ['V01', 'V', 1, -1.40, 1.00, 'Hot is to cold as up is to ?',
+      ['High', 'Down', 'Over', 'Top'], 1,
+      'Both pairs are opposites.'],
+    ['V02', 'V', 1, -1.30, 1.05, 'Which does NOT belong: violin, cello, flute, harp?',
+      ['Violin', 'Cello', 'Flute', 'Harp'], 2,
+      'The flute is a wind instrument; the others are string instruments.'],
+    ['V03', 'V', 2, 0.00, 1.30, 'Choose the word closest in meaning to "ephemeral".',
+      ['Lasting', 'Short-lived', 'Heavy', 'Bright'], 1,
+      'Ephemeral means lasting a very short time.'],
+    ['V04', 'V', 1, -1.30, 1.05, 'Book is to reading as fork is to ?',
+      ['Metal', 'Kitchen', 'Eating', 'Spoon'], 2,
+      'A book is used for reading; a fork is used for eating.'],
+    ['V05', 'V', 1, -1.40, 1.00, 'Choose the opposite of "scarce".',
+      ['Rare', 'Plentiful', 'Costly', 'Hidden'], 1,
+      'Scarce means in short supply; plentiful is the opposite.'],
+    ['V06', 'V', 2, 0.00, 1.25, 'Bird is to nest as bee is to ?',
+      ['Hive', 'Web', 'Burrow', 'Pond'], 0,
+      'Both are the dwelling a bird/bee builds and lives in.'],
+    ['V07', 'V', 2, 0.10, 1.30, 'Choose the word closest in meaning to "meticulous".',
+      ['Painstaking', 'Careless', 'Ordinary', 'Generous'], 0,
+      'Meticulous means showing great attention to detail — painstaking.'],
+    ['V08', 'V', 2, 0.20, 1.35, 'Choose the word closest in meaning to "ubiquitous".',
+      ['Rare', 'Omnipresent', 'Transient', 'Hidden'], 1,
+      'Ubiquitous means present everywhere.'],
+    ['V09', 'V', 2, -0.10, 1.20, 'Which does NOT belong: symphony, concerto, sonata, fresco?',
+      ['Symphony', 'Concerto', 'Sonata', 'Fresco'], 3,
+      'A fresco is a painting; the others are musical compositions.'],
+    ['V10', 'V', 2, 0.00, 1.25, 'Pen is to writer as scalpel is to ?',
+      ['Surgeon', 'Patient', 'Painter', 'Engineer'], 0,
+      'Each is the signature tool of the profession.'],
+    ['V11', 'V', 3, 0.90, 1.45, 'Laconic is to terse as verbose is to ?',
+      ['Talkative', 'Polite', 'Silent', 'Formal'], 0,
+      'Laconic and terse are synonyms, so verbose needs its synonym: talkative.'],
+    ['V12', 'V', 3, 0.90, 1.45, 'Which does NOT belong: prudent, judicious, cautious, reckless?',
+      ['Prudent', 'Judicious', 'Cautious', 'Reckless'], 3,
+      'Reckless is the opposite of the other three, which are careful in judgement.'],
+    ['V13', 'V', 3, 1.00, 1.50, 'Choose the word closest in meaning to "cogent".',
+      ['Convincing', 'Contradictory', 'Whimsical', 'Ancient'], 0,
+      'Cogent means clear, logical and convincing.'],
+    ['V14', 'V', 3, 0.90, 1.40, 'Cactus is to desert as coral is to ?',
+      ['Reef', 'Tundra', 'Savanna', 'Prairie'], 0,
+      'Each organism is characteristic of its habitat: coral → reef.'],
+    ['V15', 'V', 3, 1.10, 1.55, 'Which does NOT belong: kilogram, metre, second, newton?',
+      ['Kilogram', 'Metre', 'Second', 'Newton'], 3,
+      'A newton measures force; the others measure mass, length and time.'],
+
+    /* ----------------------------- QUANTITATIVE --------------------------- */
+    ['M01', 'M', 1, -1.40, 1.00, 'What is 15% of 240?',
+      ['32', '36', '40', '24'], 1,
+      'Convert the percentage to a decimal (15% = 0.15) and multiply: 0.15 × 240 = 36.'],
+    ['M02', 'M', 1, -1.30, 1.05, 'A train travels at 60 km/h for 2.5 hours. How far does it go?',
+      ['120 km', '140 km', '150 km', '160 km'], 2,
+      'Distance = speed × time = 60 × 2.5 = 150 km.'],
+    ['M03', 'M', 1, -1.40, 1.00, 'Solve for x: 3x + 7 = 25',
+      ['5', '6', '7', '8'], 1,
+      'Subtract 7 from both sides (3x = 18), then divide by 3: x = 6.'],
+    ['M04', 'M', 2, 0.00, 1.30, 'Two numbers are in the ratio 3:5 and sum to 64. What is the larger one?',
+      ['32', '36', '40', '48'], 2,
+      'Each part is 64 ÷ 8 = 8, so the larger number is 5 × 8 = 40.'],
+    ['M05', 'M', 2, 0.20, 1.40, 'A price of 80 rises by 25% and then falls by 20%. What is the final price?',
+      ['76', '80', '84', '100'], 1,
+      '80 × 1.25 = 100, then 100 × 0.8 = 80.'],
+    ['M06', 'M', 2, 0.10, 1.30, 'A $120 jacket is discounted 25%, then a 10% sales tax is added to the sale price. What is the final price?',
+      ['$99', '$90', '$108', '$102'], 0,
+      '120 × 0.75 = 90, then 90 × 1.10 = $99.'],
+    ['M07', 'M', 2, 0.20, 1.35, 'The average of five numbers is 12. If the number 7 is removed, what is the average of the remaining four?',
+      ['13.25', '12.6', '13', '11.75'], 0,
+      'The total is 5 × 12 = 60; removing 7 leaves 53, and 53 ÷ 4 = 13.25.'],
+    ['M08', 'M', 1, -1.40, 1.05, 'A meeting starts at 9:20 and ends at 10:05. How many minutes does it last?',
+      ['45', '55', '35', '40'], 0,
+      '9:20 → 10:00 is 40 minutes, plus 5 minutes = 45 minutes.'],
+    ['M09', 'M', 2, 0.10, 1.30, 'Six machines produce 18 parts in 12 minutes. How many parts do eight machines produce in the same time?',
+      ['24', '27', '30', '36'], 0,
+      'Each machine makes 3 parts, so eight machines make 8 × 3 = 24 parts.'],
+    ['M10', 'M', 3, 1.10, 1.60, 'A bag holds 4 red and 6 blue marbles. Two are drawn without replacement. What is the probability that both are red?',
+      ['2/15', '1/5', '4/9', '3/10'], 0,
+      '(4/10) × (3/9) = 12/90 = 2/15.'],
+    ['M11', 'M', 3, 1.00, 1.50, 'One worker completes a job in 12 days; another could do it in 6 days. Working together, how long does the job take?',
+      ['3 days', '4 days', '4.5 days', '9 days'], 1,
+      '1/12 + 1/6 = 1/4 of the job per day, so they finish in 4 days.'],
+    ['M12', 'M', 3, 0.90, 1.45, 'What is 30% more than 45% of 200?',
+      ['117', '110', '135', '124'], 0,
+      '45% of 200 = 90, and 30% more than 90 is 90 × 1.3 = 117.'],
+    ['M13', 'M', 3, 1.00, 1.50, 'A rectangle\'s length is 25% greater than its width and its perimeter is 72 cm. What is the width?',
+      ['16 cm', '18 cm', '20 cm', '14 cm'], 0,
+      'With width w, length = 1.25w, so 2(w + 1.25w) = 72 → 4.5w = 72 → w = 16 cm.'],
+    ['M14', 'M', 3, 1.20, 1.60, 'How many integers from 1 to 100 are divisible by 3 or by 5, but not by 15?',
+      ['41', '47', '53', '37'], 0,
+      '33 multiples of 3 and 20 of 5, of which 6 are multiples of 15: (33 − 6) + (20 − 6) = 41.'],
+    ['M15', 'M', 3, 1.00, 1.50, 'A car loses 20% of its value every year. What fraction of its original value is left after two years?',
+      ['0.64', '0.60', '0.40', '0.80'], 0,
+      'It keeps 80% each year: 0.8 × 0.8 = 0.64.']
+  ];
+
+  var ITEMS = ROWS.map(function (r) {
+    return {
+      id: r[0], domain: r[1], tier: r[2], b: r[3], a: r[4],
+      q: r[5], options: r[6], key: r[7], why: r[8],
+      get correct() { return this.options[this.key]; }
+    };
+  });
+
+  var API = {
+    domains: DOMAINS,
+    items: ITEMS,
+    domainKeys: ['L', 'N', 'P', 'S', 'V', 'M'],
+    itemsById: ITEMS.reduce(function (acc, it) { acc[it.id] = it; return acc; }, {}),
+    itemsByDomain: ITEMS.reduce(function (acc, it) {
+      (acc[it.domain] = acc[it.domain] || []).push(it); return acc;
+    }, {}),
+    /** Blueprint: 30 items, 5 per domain, difficulty spread proportional to tier. */
+    blueprint: { length: 30, perDomain: 5, tierWeights: { 1: 0.3, 2: 0.35, 3: 0.35 } }
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.CX_DATA = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* assets/js/engine.js */
+/* ============================================================================
+ * Cortexa — Psychometric engine
+ * ----------------------------------------------------------------------------
+ *  Model            : 2-parameter IRT (2PL)
+ *                    P(correct | theta) = 1 / (1 + exp(-a * (theta - b)))
+ *  Ability estimate : EAP (Expected A Posteriori) with N(0, 1.5^2) prior
+ *  Item selection   : computerised adaptive test — maximum Fisher information
+ *                    at the current ability estimate, with per-domain quotas
+ *  Reporting        : IQ-style index (100 + 15*theta), standard error of
+ *                    measurement, 95% confidence interval, percentile rank,
+ *                    domain subscores with general-ability loadings,
+ *                    Cronbach's alpha, and response-quality (engagement) checks
+ * ==========================================================================*/
+(function (root) {
+  'use strict';
+
+  var PRIOR_SD = 1.5;
+  var GRID_MIN = -4, GRID_MAX = 4, GRID_STEP = 0.05;
+
+  /* ----------------------------- maths helpers --------------------------- */
+
+  function logistic(x) {
+    if (x >= 0) return 1 / (1 + Math.exp(-x));
+    var e = Math.exp(x);
+    return e / (1 + e);
+  }
+
+  /** P(correct) for a 2PL item at ability theta. */
+  function probCorrect(item, theta) {
+    return logistic(item.a * (theta - item.b));
+  }
+
+  /** Fisher information contributed by item at theta. */
+  function information(item, theta) {
+    var p = probCorrect(item, theta);
+    return item.a * item.a * p * (1 - p);
+  }
+
+  /** Standard normal CDF (accurate to ~1e-7). */
+  function normalCdf(z) {
+    var t = 1 / (1 + 0.2316419 * Math.abs(z));
+    var d = 0.3989422804014327 * Math.exp(-z * z / 2);
+    var p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 +
+      t * (-1.821255978 + t * 1.330274429))));
+    return z > 0 ? 1 - p : p;
+  }
+
+  /** Percentile rank for an ability estimate on the standard normal scale. */
+  function percentile(theta) {
+    return Math.round(normalCdf(theta) * 100);
+  }
+
+  function round(v, dp) {
+    var f = Math.pow(10, dp === undefined ? 2 : dp);
+    return Math.round(v * f) / f;
+  }
+
+  /* ------------------------------ ability EAP ---------------------------- */
+
+  /**
+   * Expected-a-posteriori ability estimate.
+   * @param {Array} items   administered items (with .a, .b)
+   * @param {Array} scores  1/0 correctness aligned with `items`
+   * @returns {{theta:number, se:number, n:number, converged:boolean}}
+   */
+  function estimateAbility(items, scores) {
+    var n = (items && items.length) || 0;
+    if (!n) return { theta: 0, se: 1, n: 0, converged: false };
+
+    var grid = [], p = 0.5, k;
+    for (var th = GRID_MIN; th <= GRID_MAX + 1e-9; th += GRID_STEP) grid.push(th);
+
+    // log prior
+    var logPrior = grid.map(function (t) {
+      return -0.5 * Math.pow(t / PRIOR_SD, 2);
+    });
+    // normalising constant for the prior (cancel in the ratio, kept for stability)
+    var logNorm = Math.log(PRIOR_SD * Math.sqrt(2 * Math.PI));
+    for (k = 0; k < grid.length; k++) logPrior[k] -= logNorm;
+
+    var post = new Array(grid.length);
+    var sum = 0;
+    for (var gi = 0; gi < grid.length; gi++) {
+      var lp = logPrior[gi];
+      for (var i = 0; i < n; i++) {
+        var q = probCorrect(items[i], grid[gi]);
+        var u = scores[i];
+        lp += u ? Math.log(q) : Math.log(1 - q);
+      }
+      post[gi] = lp;
+    }
+    // stabilise with max
+    var maxLp = -Infinity;
+    for (gi = 0; gi < post.length; gi++) if (post[gi] > maxLp) maxLp = post[gi];
+    for (gi = 0; gi < post.length; gi++) { post[gi] = Math.exp(post[gi] - maxLp); sum += post[gi]; }
+
+    var mean = 0, m2 = 0;
+    for (gi = 0; gi < grid.length; gi++) {
+      var w = post[gi] / sum;
+      mean += w * grid[gi];
+    }
+    for (gi = 0; gi < grid.length; gi++) {
+      var d = grid[gi] - mean;
+      m2 += (post[gi] / sum) * d * d;
+    }
+    return {
+      theta: mean,
+      se: Math.sqrt(Math.max(m2, 1e-6)),
+      n: n,
+      converged: true
+    };
+  }
+
+  /* ---------------------------- adaptive selection ----------------------- */
+
+  /**
+   * Choose the next item for a computerised adaptive test.
+   * Rule: keep the six domains balanced by picking the domain furthest behind
+   * its quota, then choose within it the unused item with maximum Fisher
+   * information at the current ability estimate (ties broken by discrimination).
+   *
+   * @param {Object} opts
+   *   opts.pool       array of candidate items
+   *   opts.usedIds    set/array of already administered item ids
+   *   opts.theta      current ability estimate
+   *   opts.counts     { domainKey: number administered }
+   *   opts.quota      items per domain
+   */
+  function selectNextItem(opts) {
+    var pool = opts.pool || [];
+    var used = opts.usedIds || {};
+    var counts = opts.counts || {};
+    var quota = opts.quota || 5;
+    var theta = typeof opts.theta === 'number' ? opts.theta : 0;
+
+    var available = pool.filter(function (it) { return !used[it.id]; });
+    if (!available.length) return null;
+
+    // Every domain must be considered — including ones with nothing administered
+    // yet — otherwise the first domain would soak up the whole quota.
+    var keys = opts.domainKeys && opts.domainKeys.length
+      ? opts.domainKeys.slice()
+      : Object.keys(counts);
+    var seen = {};
+    keys.forEach(function (k) { seen[k] = true; });
+    available.forEach(function (it) {
+      if (!seen[it.domain]) { keys.push(it.domain); seen[it.domain] = true; }
+    });
+
+    // domain that is furthest behind its quota
+    var bestDomain = null, worst = -Infinity;
+    keys.forEach(function (k) {
+      var c = counts[k] || 0;
+      var deficit = (quota - c) / quota;
+      if (deficit > worst + 1e-9) { worst = deficit; bestDomain = k; }
+    });
+
+    var candidates = bestDomain ? available.filter(function (it) { return it.domain === bestDomain; }) : available;
+    if (!candidates.length) candidates = available;
+
+    var best = null, bestInfo = -Infinity;
+    candidates.forEach(function (it) {
+      var info = information(it, theta);
+      // small preference for higher discrimination at equal information
+      var score = info + it.a * 0.01;
+      if (score > bestInfo) { bestInfo = score; best = it; }
+    });
+    return best;
+  }
+
+  /* --------------------------- reliability (alpha) ------------------------ */
+
+  /** Cronbach's alpha for a set of dichotomous scored items. */
+  function cronbachAlpha(scores) {
+    var k = scores.length;
+    if (k < 2) return 0;
+    var itemVars = 0, totalMean = 0, i;
+    for (i = 0; i < k; i++) totalMean += scores[i];
+    totalMean /= k;
+    var totalSS = 0;
+    for (i = 0; i < k; i++) {
+      var d = scores[i] - totalMean;
+      totalSS += d * d;
+    }
+    var totalVar = totalSS / (k - 1);
+    for (i = 0; i < k; i++) {
+      var p = scores[i];
+      itemVars += p * (1 - p);
+    }
+    if (!totalVar) return 0;
+    return (k / (k - 1)) * (1 - itemVars / totalVar);
+  }
+
+  /* ------------------------------ engagement ----------------------------- */
+
+  /**
+   * Response-quality diagnostics. These guard against meaningless results
+   * produced by random clicking or extreme time pressure.
+   */
+  function engagement(responses, elapsedMs) {
+    var flags = [];
+    var answered = responses.filter(function (r) { return r.answered; });
+    var times = answered.map(function (r) { return r.rtMs; }).sort(function (a, b) { return a - b; });
+    var median = times.length ? times[Math.floor(times.length / 2)] : 0;
+    var fastest = times.length ? times[0] : 0;
+
+    // straight-lining: 80%+ of answers on a single option
+    var counts = {};
+    answered.forEach(function (r) { counts[r.chosen] = (counts[r.chosen] || 0) + 1; });
+    var topOption = 0;
+    Object.keys(counts).forEach(function (k) { if (counts[k] > topOption) topOption = counts[k]; });
+    var straightline = answered.length >= 6 && topOption / answered.length >= 0.8;
+
+    // rushing: very fast median AND low accuracy
+    var correct = answered.filter(function (r) { return r.correct; }).length;
+    var acc = answered.length ? correct / answered.length : 0;
+    var rushed = median > 0 && median < 3000 && acc < 0.5;
+
+    if (straightline) flags.push({ level: 'high', text: 'Your answers are heavily concentrated on a single option, which can indicate random or patterned responding.' });
+    if (rushed) flags.push({ level: 'high', text: 'Response times are extremely short while accuracy is low — the result may underestimate your true ability.' });
+    if (answered.length < 20) flags.push({ level: 'medium', text: 'Fewer than 20 items were answered, so the estimate is imprecise.' });
+    if (elapsedMs > 0 && elapsedMs < 60000 && answered.length >= 10) flags.push({ level: 'low', text: 'The session was completed unusually fast, which may reflect familiarity with the item types.' });
+
+    var index = 100;
+    if (straightline) index -= 40;
+    if (rushed) index -= 30;
+    if (median < 4000) index -= 10;
+    if (median > 25000) index -= 5;
+    if (answered.length < 20) index -= 15;
+
+    return {
+      index: Math.max(0, Math.min(100, index)),
+      medianRtMs: median,
+      fastestRtMs: fastest,
+      straightline: straightline,
+      rushed: rushed,
+      flags: flags
+    };
+  }
+
+  /* ------------------------------ full report ---------------------------- */
+
+  /**
+   * Build the complete assessment report.
+   * @param {Array} administered  items with response metadata
+   *   { item, chosen (index|null), correct (bool), rtMs, answeredAt }
+   * @param {Object} meta { elapsedMs, blueprint }
+   */
+  function buildReport(administered, meta) {
+    meta = meta || {};
+    var answers = administered.filter(function (r) { return r.answered; });
+    var items = answers.map(function (r) { return r.item; });
+    var scores = answers.map(function (r) { return r.correct ? 1 : 0; });
+
+    var est = estimateAbility(items, scores);
+    var theta = est.theta;
+    var iq = Math.max(55, Math.min(145, Math.round(100 + 15 * theta)));
+    var semIq = 15 * est.se;
+    var ciLow = Math.max(40, Math.round(iq - 1.96 * semIq));
+    var ciHigh = Math.min(160, Math.round(iq + 1.96 * semIq));
+    var pr = percentile(theta);
+
+    // accuracy & weighted accuracy
+    var correctCount = scores.reduce(function (a, b) { return a + b; }, 0);
+    var accuracy = answers.length ? correctCount / answers.length : 0;
+    var wTotal = 0, wCorrect = 0;
+    answers.forEach(function (r) { wTotal += r.item.a * r.item.b; wCorrect += r.correct ? r.item.a * r.item.b : 0; });
+
+    // domain subscores
+    var byDomain = {};
+    answers.forEach(function (r) {
+      var d = r.item.domain;
+      byDomain[d] = byDomain[d] || { correct: 0, total: 0, rtSum: 0, rtN: 0, items: [], scores: [] };
+      var b = byDomain[d];
+      b.total++;
+      if (r.correct) b.correct++;
+      b.rtSum += r.rtMs; b.rtN++;
+      b.items.push(r.item);
+      b.scores.push(r.correct ? 1 : 0);
+    });
+
+    var totalScore = correctCount;
+    var domains = Object.keys(byDomain).map(function (k) {
+      var b = byDomain[k];
+      var pct = b.total ? b.correct / b.total : 0;
+      var sub = estimateAbility(b.items, b.scores);
+      // general-ability loading: correlation of the domain score with the total
+      var loading = correlation(b.scores, answers.map(function (r) { return r.correct ? 1 : 0; }));
+      return {
+        key: k,
+        correct: b.correct,
+        total: b.total,
+        pct: pct,
+        theta: sub.theta,
+        iq: Math.round(100 + 15 * sub.theta),
+        se: sub.se,
+        meanRtMs: b.rtN ? b.rtSum / b.rtN : 0,
+        alpha: cronbachAlpha(b.scores),
+        loading: loading
+      };
+    }).sort(function (a, b) { return b.pct - a.pct; });
+
+    // domain-level expected rank (how well this domain performed vs others)
+    domains.forEach(function (d, i) {
+      d.rank = i + 1;
+      d.z = d.pct === 0 ? -1.5 : Math.min(1.5, (d.pct - accuracy) / 0.25);
+    });
+
+    var alpha = cronbachAlpha(scores);
+
+    // test information curve
+    var infoCurve = [];
+    for (var th = -3; th <= 3.001; th += 0.25) {
+      var I = 0;
+      items.forEach(function (it) { I += information(it, th); });
+      infoCurve.push({ theta: round(th, 2), info: round(I, 3) });
+    }
+
+    // item-level statistics
+    var itemStats = answers.map(function (r, i) {
+      return {
+        id: r.item.id,
+        domain: r.item.domain,
+        tier: r.item.tier,
+        b: r.item.b,
+        a: r.item.a,
+        correct: r.correct,
+        chosen: r.chosen,
+        rtMs: r.rtMs,
+        pHat: r.item.b === 0 ? (r.correct ? 0.5 : 0.5) : round(probCorrect(r.item, theta), 3)
+      };
+    });
+
+    var eng = engagement(
+      answers.map(function (r) { return { answered: true, chosen: r.chosen, correct: r.correct, rtMs: r.rtMs }; }),
+      meta.elapsedMs || 0
+    );
+
+    return {
+      theta: round(theta, 4),
+      se: round(est.se, 4),
+      semIq: round(semIq, 2),
+      iq: iq,
+      ci: [ciLow, ciHigh],
+      percentile: pr,
+      nItems: administered.length,
+      answered: answers.length,
+      correct: correctCount,
+      incorrect: answers.length - correctCount,
+      unanswered: administered.length - answers.length,
+      accuracy: round(accuracy, 4),
+      alpha: round(Math.max(0, Math.min(1, alpha)), 3),
+      alphaRaw: round(alpha, 3),
+      domains: domains,
+      itemStats: itemStats,
+      infoCurve: infoCurve,
+      engagement: eng,
+      elapsedMs: meta.elapsedMs || 0,
+      confidence: confidenceLabel(est.se)
+    };
+  }
+
+  function confidenceLabel(se) {
+    if (se < 0.25) return { label: 'High', note: 'Narrow estimate — the test discriminated well for this respondent.' };
+    if (se < 0.35) return { label: 'Moderate', note: 'Reasonable precision; a second sitting would tighten it further.' };
+    return { label: 'Low', note: 'Wide uncertainty — treat differences of a few points as noise.' };
+  }
+
+  function pearson(xs, ys) {
+    var n = Math.min(xs.length, ys.length);
+    if (n < 2) return 0;
+    var mx = 0, my = 0, i;
+    for (i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+    mx /= n; my /= n;
+    var sxy = 0, sxx = 0, syy = 0;
+    for (i = 0; i < n; i++) {
+      var dx = xs[i] - mx, dy = ys[i] - my;
+      sxy += dx * dy; sxx += dx * dx; syy += dy * dy;
+    }
+    if (!sxx || !syy) return 0;
+    return sxy / Math.sqrt(sxx * syy);
+  }
+
+  function correlation(xs, ys) { return round(pearson(xs, ys), 3); }
+
+  /* ------------------------------ labelling ------------------------------ */
+
+  function iqLabel(iq) {
+    if (iq >= 130) return 'Very superior';
+    if (iq >= 120) return 'Superior';
+    if (iq >= 110) return 'High average';
+    if (iq >= 90) return 'Average';
+    if (iq >= 80) return 'Low average';
+    if (iq >= 70) return 'Borderline';
+    return 'Below the usual range';
+  }
+
+  function bandDescription(iq) {
+    if (iq >= 130) return 'Exceptionally strong reasoning across domains; typical of the top few percent of the population.';
+    if (iq >= 120) return 'Well above average reasoning speed and accuracy; you handled the harder adaptive items efficiently.';
+    if (iq >= 110) return 'Above average reasoning. You solved medium-difficulty items consistently and held accuracy under time pressure.';
+    if (iq >= 90) return 'Typical adult reasoning performance, with expected variation between domains.';
+    if (iq >= 80) return 'Slightly below the population average on this format; timed administration usually accounts for some of the gap.';
+    if (iq >= 70) return 'Results below the usual range. Check the engagement notes — fatigue, language familiarity and familiarity with the format matter a great deal.';
+    return 'Results are outside the usual range and are most likely affected by pacing, interruption or test anxiety rather than ability.';
+  }
+
+  var API = {
+    logistic: logistic,
+    probCorrect: probCorrect,
+    information: information,
+    normalCdf: normalCdf,
+    percentile: percentile,
+    estimateAbility: estimateAbility,
+    selectNextItem: selectNextItem,
+    cronbachAlpha: cronbachAlpha,
+    engagement: engagement,
+    buildReport: buildReport,
+    iqLabel: iqLabel,
+    bandDescription: bandDescription,
+    correlation: correlation,
+    round: round
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.CX_ENGINE = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* assets/js/charts.js */
+/* ============================================================================
+ * Cortexa — SVG chart primitives (zero dependencies)
+ * ==========================================================================*/
+(function (root) {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function pdf(x, mu, sigma) {
+    var z = (x - mu) / sigma;
+    return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+  }
+
+  /**
+   * Normal distribution of the population with the respondent's position and
+   * confidence interval marked.
+   */
+  function bellCurve(opts) {
+    opts = opts || {};
+    var W = 640, H = 250, padL = 34, padR = 18, padT = 30, padB = 30;
+    var lo = 55, hi = 145;
+    var iq = opts.iq == null ? 100 : opts.iq;
+    var ci = opts.ci || [iq - 8, iq + 8];
+    var pr = opts.percentile == null ? 50 : opts.percentile;
+
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var x = function (v) { return padL + (v - lo) / (hi - lo) * innerW; };
+    var y = function (p) { return padT + innerH - p * innerH; };
+
+    var maxP = 0;
+    for (var v = lo; v <= hi; v += 0.5) maxP = Math.max(maxP, pdf(v, 100, 15));
+
+    var pts = [], area = '';
+    for (var i = 0; i <= 180; i++) {
+      var val = lo + (hi - lo) * (i / 180);
+      var p = pdf(val, 100, 15) / maxP;
+      pts.push([x(val), y(p)]);
+    }
+    var d = pts.map(function (p, idx) { return (idx ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+
+    // shaded band from percentile midpoint to top (visual "your band")
+    var bandLeft = 100 + 15 * invNorm(Math.min(0.999, Math.max(0.001, pr / 100)));
+    var bandPath = 'M' + x(Math.max(lo, bandLeft)) + ' ' + y(0) +
+      ' ' + pts.filter(function (p) { return p[0] >= x(Math.max(lo, bandLeft)); })
+        .map(function (p) { return 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ') +
+      ' L' + x(hi) + ' ' + y(0) + ' Z';
+
+    var ticks = [55, 70, 85, 100, 115, 130, 145].map(function (t) {
+      return '<line x1="' + x(t).toFixed(1) + '" y1="' + y(0) + '" x2="' + x(t).toFixed(1) + '" y2="' + (y(0) + 4) + '" class="axis"/>' +
+        '<text x="' + x(t).toFixed(1) + '" y="' + (y(0) + 17) + '" class="axis-label" text-anchor="middle">' + t + '</text>';
+    }).join('');
+
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart chart-bell" role="img" aria-label="Distribution of scores with your result marked">' +
+      '<defs><linearGradient id="bellFill" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="var(--c1)" stop-opacity=".34"/><stop offset="1" stop-color="var(--c1)" stop-opacity=".03"/>' +
+      '</linearGradient></defs>' +
+      '<path d="' + bandPath + '" fill="var(--c1)" opacity=".10"/>' +
+      '<path d="' + d + '" fill="none" stroke="var(--c1)" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="' + d + ' L' + x(hi).toFixed(1) + ' ' + y(0) + ' L' + x(lo).toFixed(1) + ' ' + y(0) + ' Z" fill="url(#bellFill)"/>' +
+      '<rect x="' + x(ci[0]).toFixed(1) + '" y="' + y(1.02) + '" width="' + Math.max(1, x(ci[1]) - x(ci[0])).toFixed(1) + '" height="' + (y(0) - y(1.02)).toFixed(1) + '" fill="var(--c2)" opacity=".16" rx="3"/>' +
+      '<line x1="' + x(iq).toFixed(1) + '" y1="' + (padT - 4) + '" x2="' + x(iq).toFixed(1) + '" y2="' + y(0) + '" stroke="var(--c1)" stroke-width="2.6"/>' +
+      '<circle cx="' + x(iq).toFixed(1) + '" cy="' + y(pdf(iq, 100, 15) / maxP).toFixed(1) + '" r="6" fill="var(--c1)" stroke="var(--surface)" stroke-width="3"/>' +
+      '<text x="' + x(iq).toFixed(1) + '" y="' + (padT - 10) + '" class="chart-value" text-anchor="middle">' + iq + '</text>' +
+      ticks +
+      '<text x="' + (padL + innerW / 2) + '" y="' + (H - 4) + '" class="axis-label" text-anchor="middle">Estimated IQ-style index</text>' +
+      '</svg>';
+  }
+
+  /** Inverse standard normal CDF (Acklam's approximation, ~1e-9 accurate). */
+  function invNorm(p) {
+    if (p <= 0) return -8;
+    if (p >= 1) return 8;
+    var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02,
+      1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+    var b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02,
+      6.680131188771972e+01, -1.328068155288572e+01];
+    var c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00,
+      -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+    var d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00,
+      3.754408661907416e+00];
+    var pl = 0.02425, q, r;
+    if (p < pl) {
+      q = Math.sqrt(-2 * Math.log(p));
+      return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    }
+    if (p > 1 - pl) {
+      q = Math.sqrt(-2 * Math.log(1 - p));
+      return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    }
+    q = p - 0.5; r = q * q;
+    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+      (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  }
+
+  /** Radar chart of the six domain scores. */
+  function radar(domains, meta, opts) {
+    opts = opts || {};
+    var size = 380, cx = size / 2, cy = size / 2 + 6, R = 132;
+    var n = domains.length;
+    if (!n) return '';
+    var angles = domains.map(function (_, i) { return -Math.PI / 2 + i * 2 * Math.PI / n; });
+    var pt = function (i, ratio) {
+      return [cx + Math.cos(angles[i]) * R * ratio, cy + Math.sin(angles[i]) * R * ratio];
+    };
+
+    var grid = '';
+    [0.25, 0.5, 0.75, 1].forEach(function (lvl) {
+      var p = domains.map(function (_, i) { var q = pt(i, lvl); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+      grid += '<polygon points="' + p + '" class="radar-grid"/>';
+    });
+    var spokes = angles.map(function (a, i) {
+      var q = pt(i, 1);
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" class="radar-grid"/>';
+    }).join('');
+
+    var vals = domains.map(function (d, i) { return pt(i, Math.max(0.04, Math.min(1, d.pct))); });
+    var poly = vals.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+
+    var labels = domains.map(function (d, i) {
+      var q = pt(i, 1.19);
+      var m = meta[d.key] || {};
+      return '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" class="radar-label" text-anchor="middle">' +
+        esc((m.icon ? m.icon + ' ' : '') + (m.short || d.key)) +
+        '</text>' +
+        '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 19).toFixed(1) + '" class="radar-value" text-anchor="middle">' +
+        Math.round(d.pct * 100) + '%</text>';
+    }).join('');
+
+    var dots = vals.map(function (p, i) {
+      return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5" class="radar-dot"/>';
+    }).join('');
+
+    return '<svg viewBox="0 0 ' + size + ' ' + (size + 12) + '" class="chart chart-radar" role="img" aria-label="Radar chart of domain scores">' +
+      '<defs><radialGradient id="radarFill"><stop offset="0" stop-color="var(--c1)" stop-opacity=".45"/>' +
+      '<stop offset="1" stop-color="var(--c2)" stop-opacity=".22"/></radialGradient></defs>' +
+      grid + spokes +
+      '<polygon points="' + poly + '" fill="url(#radarFill)" stroke="var(--c1)" stroke-width="2.2" stroke-linejoin="round"/>' +
+      dots + labels +
+      '</svg>';
+  }
+
+  /** Test information curve with the respondent's ability estimate marked. */
+  function infoCurve(curve, theta, opts) {
+    opts = opts || {};
+    var W = 420, H = 190, padL = 36, padR = 12, padT = 12, padB = 28;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var maxI = 0.001;
+    curve.forEach(function (p) { maxI = Math.max(maxI, p.info); });
+    var x = function (t) { return padL + (t + 3) / 6 * innerW; };
+    var y = function (v) { return padT + innerH - (v / maxI) * innerH; };
+    var d = curve.map(function (p, i) { return (i ? 'L' : 'M') + x(p.theta).toFixed(1) + ' ' + y(p.info).toFixed(1); }).join(' ');
+    var tx = x(Math.max(-3, Math.min(3, theta)));
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart chart-info" role="img" aria-label="Test information curve">' +
+      '<line x1="' + padL + '" y1="' + y(0) + '" x2="' + (W - padR) + '" y2="' + y(0) + '" class="axis"/>' +
+      '<path d="' + d + '" fill="none" stroke="var(--c2)" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<line x1="' + tx.toFixed(1) + '" y1="' + padT + '" x2="' + tx.toFixed(1) + '" y2="' + y(0) + '" stroke="var(--c1)" stroke-width="2" stroke-dasharray="4 4"/>' +
+      '<circle cx="' + tx.toFixed(1) + '" cy="' + y(curve.reduce(function (a, p) {
+        return Math.abs(p.theta - theta) < Math.abs(a.theta - theta) ? p : a;
+      }, curve[0]).info).toFixed(1) + '" r="5" fill="var(--c1)"/>' +
+      '<text x="' + tx.toFixed(1) + '" y="' + (padT - 1) + '" class="axis-label" text-anchor="middle">your ability</text>' +
+      '<text x="' + (padL + innerW / 2) + '" y="' + (H - 4) + '" class="axis-label" text-anchor="middle">ability (θ)</text>' +
+      '<text x="6" y="' + (padT + 8) + '" class="axis-label">info</text>' +
+      '</svg>';
+  }
+
+  /** Difficulty distribution of correct vs incorrect items. */
+  function difficultyChart(stats) {
+    var bins = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5];
+    var labels = ['Very easy', 'Easy', 'Medium', 'Hard', 'Very hard'];
+    var correct = [0, 0, 0, 0, 0], wrong = [0, 0, 0, 0, 0];
+    stats.forEach(function (s) {
+      var idx = 0;
+      for (var i = 0; i < 5; i++) { if (s.b >= bins[i] && s.b < bins[i + 1]) { idx = i; break; } idx = i; }
+      (s.correct ? correct : wrong)[idx]++;
+    });
+    var maxV = Math.max(1, Math.max.apply(null, correct), Math.max.apply(null, wrong));
+    var rows = labels.map(function (l, i) {
+      var wC = (correct[i] / maxV * 100).toFixed(1), wW = (wrong[i] / maxV * 100).toFixed(1);
+      return '<div class="diff-row"><span class="diff-label">' + l + '</span>' +
+        '<span class="diff-bar"><i class="ok" style="width:' + wC + '%"></i></span>' +
+        '<span class="diff-bar"><i class="bad" style="width:' + wW + '%"></i></span>' +
+        '<span class="diff-num">' + correct[i] + '/' + (correct[i] + wrong[i]) + '</span></div>';
+    }).join('');
+    return '<div class="diff-chart">' + rows +
+      '<div class="diff-legend"><span><i class="ok"></i>correct</span><span><i class="bad"></i>incorrect</span></div></div>';
+  }
+
+  /** Response time scatter (seconds) coloured by correctness. */
+  function rtScatter(stats) {
+    var W = 420, H = 200, padL = 34, padR = 12, padT = 12, padB = 44;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var maxT = 10;
+    stats.forEach(function (s) { maxT = Math.max(maxT, s.rtMs / 1000); });
+    maxT = Math.ceil(maxT);
+    var x = function (t) { return padL + (t + 2.5) / 5 * innerW; };
+    var y = function (v) { return padT + innerH - (v / maxT) * innerH; };
+    var dots = stats.map(function (s) {
+      return '<circle cx="' + x(s.b).toFixed(1) + '" cy="' + y(s.rtMs / 1000).toFixed(1) + '" r="4.5" class="rt-dot ' + (s.correct ? 'ok' : 'bad') + '"><title>' +
+        (s.correct ? 'correct' : 'incorrect') + ' · ' + (s.rtMs / 1000).toFixed(1) + 's</title></circle>';
+    }).join('');
+    var ticks = [];
+    for (var t = -2; t <= 3; t += 1) {
+      ticks.push('<text x="' + x(t).toFixed(1) + '" y="' + (y(0) + 16) + '" class="axis-label" text-anchor="middle">' + (t > 0 ? '+' + t : t) + '</text>');
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart chart-rt" role="img" aria-label="Response time against item difficulty">' +
+      '<line x1="' + padL + '" y1="' + y(0) + '" x2="' + (W - padR) + '" y2="' + y(0) + '" class="axis"/>' +
+      dots + ticks +
+      '<text x="' + (padL + innerW / 2) + '" y="' + (H - 8) + '" class="axis-label" text-anchor="middle">item difficulty (b)</text>' +
+      '<text x="4" y="' + (padT + 8) + '" class="axis-label">seconds</text>' +
+      '</svg>';
+  }
+
+  /** Score history line chart. */
+  function trend(history) {
+    if (!history || history.length < 2) {
+      return '<p class="muted small">Complete two or more assessments to see a trend.</p>';
+    }
+    var W = 420, H = 160, padL = 34, padR = 14, padT = 14, padB = 26;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var lo = 55, hi = 145;
+    history.forEach(function (h) { lo = Math.min(lo, h.iq); hi = Math.max(hi, h.iq); });
+    lo = Math.floor((lo - 5) / 5) * 5; hi = Math.ceil((hi + 5) / 5) * 5;
+    if (hi - lo < 20) hi = lo + 20;
+    var x = function (i) { return padL + (history.length === 1 ? innerW / 2 : i / (history.length - 1) * innerW); };
+    var y = function (v) { return padT + innerH - (v - lo) / (hi - lo) * innerH; };
+    var d = history.map(function (h, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(h.iq).toFixed(1); }).join(' ');
+    var dots = history.map(function (h, i) {
+      return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(h.iq).toFixed(1) + '" r="4.5" class="trend-dot"/>' +
+        '<text x="' + x(i).toFixed(1) + '" y="' + (y(h.iq) - 10).toFixed(1) + '" class="chart-value" text-anchor="middle">' + h.iq + '</text>';
+    }).join('');
+    var bands = '';
+    [70, 85, 100, 115, 130].forEach(function (t) {
+      if (t < lo || t > hi) return;
+      bands += '<line x1="' + padL + '" y1="' + y(t).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y(t).toFixed(1) + '" class="axis grid"/>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart chart-trend" role="img" aria-label="Your score history">' +
+      bands + '<path d="' + d + '" fill="none" stroke="var(--c1)" stroke-width="2.4" stroke-linejoin="round"/>' + dots +
+      '</svg>';
+  }
+
+  var API = { bellCurve: bellCurve, radar: radar, infoCurve: infoCurve, difficultyChart: difficultyChart, rtScatter: rtScatter, trend: trend, invNorm: invNorm };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.CX_CHARTS = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* assets/js/ai.js */
+/* ============================================================================
+ * Cortexa — AI layer
+ * ----------------------------------------------------------------------------
+ *  • Bring-your-own-key (BYOK) integration with any OpenAI-compatible API
+ *    (OpenAI, Azure, Groq, Together, Ollama, LM Studio, vLLM …) and with
+ *    Anthropic's Messages API.
+ *  • The key is stored ONLY in this browser (localStorage) and is never sent
+ *    anywhere except the provider you configure. Nothing is transmitted
+ *    until you press an AI button.
+ *  • Every AI feature has a deterministic offline fallback ("Insight Engine")
+ *    so the product is fully functional without any API key.
+ * ==========================================================================*/
+(function (root) {
+  'use strict';
+
+  var CFG_KEY = 'cortexa.ai.cfg';
+  var DEFAULTS = {
+    provider: 'openai',           // 'openai' | 'anthropic' | 'local'
+    baseUrl: 'https://api.openai.com/v1',
+    model: 'gpt-4o-mini',
+    key: '',
+    remember: false,              // persist key across sessions
+    temperature: 0.6
+  };
+
+  var cfg = load();
+
+  function load() {
+    var c = Object.assign({}, DEFAULTS);
+    try {
+      var raw = localStorage.getItem(CFG_KEY);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        c.provider = saved.provider || c.provider;
+        c.baseUrl = saved.baseUrl || c.baseUrl;
+        c.model = saved.model || c.model;
+        c.temperature = typeof saved.temperature === 'number' ? saved.temperature : c.temperature;
+        c.remember = !!saved.remember;
+        if (c.remember && saved.key) c.key = saved.key;
+      }
+    } catch (e) { /* storage unavailable — run in-memory only */ }
+    return c;
+  }
+
+  function persist() {
+    try {
+      var out = {
+        provider: cfg.provider, baseUrl: cfg.baseUrl, model: cfg.model,
+        temperature: cfg.temperature, remember: cfg.remember
+      };
+      if (cfg.remember) out.key = cfg.key;
+      localStorage.setItem(CFG_KEY, JSON.stringify(out));
+    } catch (e) { /* ignore */ }
+  }
+
+  function getConfig() { return Object.assign({}, cfg); }
+
+  function setConfig(next) {
+    cfg = Object.assign({}, cfg, next || {});
+    persist();
+    return getConfig();
+  }
+
+  function clearKey() { cfg.key = ''; persist(); }
+
+  function isConfigured() {
+    if (cfg.provider === 'local') return true;
+    return !!(cfg.key && cfg.baseUrl && cfg.model);
+  }
+
+  /* ------------------------------ provider calls ------------------------ */
+
+  function endpointFor(c) {
+    var base = (c.baseUrl || '').replace(/\/+$/, '');
+    if (c.provider === 'anthropic') return base + '/v1/messages';
+    if (c.provider === 'local') return base + '/v1/chat/completions';
+    return base + '/chat/completions';
+  }
+
+  function headersFor(c) {
+    var h = { 'Content-Type': 'application/json' };
+    if (c.provider === 'anthropic') {
+      h['x-api-key'] = c.key;
+      h['anthropic-version'] = '2023-06-01';
+    } else if (c.key) {
+      h['Authorization'] = 'Bearer ' + c.key;
+    }
+    return h;
+  }
+
+  /**
+   * Single-turn / multi-turn chat call. Resolves with the assistant's text.
+   * @param {Array<{role:string,content:string}>} messages
+   * @param {{signal?:AbortSignal, maxTokens?:number}} opts
+   */
+  function chat(messages, opts) {
+    opts = opts || {};
+    var c = getConfig();
+    if (!isConfigured()) return Promise.reject(new Error('AI is not configured. Add an API key in AI settings.'));
+
+    var body, url;
+    if (c.provider === 'anthropic') {
+      url = endpointFor(c);
+      var sys = messages.filter(function (m) { return m.role === 'system'; }).map(function (m) { return m.content; }).join('\n\n');
+      body = {
+        model: c.model,
+        max_tokens: opts.maxTokens || 1400,
+        temperature: c.temperature,
+        messages: messages.filter(function (m) { return m.role !== 'system'; }).map(function (m) {
+          return { role: m.role, content: [{ type: 'text', text: m.content }] };
+        })
+      };
+      if (sys) body.system = sys;
+    } else {
+      url = endpointFor(c);
+      body = {
+        model: c.model,
+        temperature: c.temperature,
+        max_tokens: opts.maxTokens || 1400,
+        messages: messages.map(function (m) { return { role: m.role, content: m.content }; })
+      };
+      if (c.provider === 'local') {
+        // most local runtimes ignore sampling params but accept them
+        delete body.max_tokens;
+        body.stream = false;
+      }
+    }
+
+    return fetch(url, {
+      method: 'POST',
+      headers: headersFor(c),
+      body: JSON.stringify(body),
+      signal: opts.signal
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          var msg = 'AI request failed (' + res.status + ')';
+          try { var j = JSON.parse(t); msg = (j.error && j.error.message) || msg; } catch (e) { }
+          throw new Error(msg);
+        });
+      }
+      return res.json();
+    }).then(function (json) {
+      var text = '';
+      if (json && json.content && json.content.length) {
+        text = json.content.map(function (p) { return p.text || ''; }).join('\n');
+      } else if (json && json.choices && json.choices.length) {
+        var m = json.choices[0].message || {};
+        text = m.content || (json.choices[0].text || '');
+      }
+      if (!text) throw new Error('The AI provider returned an empty response.');
+      return text;
+    });
+  }
+
+  /* --------------------------- report context build --------------------- */
+
+  function fmtMs(ms) {
+    if (!ms) return '0s';
+    return (ms / 1000).toFixed(1) + 's';
+  }
+
+  /** Compact, privacy-conscious summary of the report that is sent to the model. */
+  function buildContext(report, domainMeta, missedItems) {
+    var lines = [];
+    lines.push('CORTEXA COGNITIVE ASSESSMENT REPORT');
+    lines.push('Estimated IQ-style index: ' + report.iq + ' (confidence interval ' + report.ci[0] + '-' + report.ci[1] + ', percentile ' + report.percentile + 'th)');
+    lines.push('Ability estimate theta=' + report.theta + ', standard error of measurement +/-' + report.semIq + ' IQ points');
+    lines.push('Items: ' + report.correct + '/' + report.answered + ' correct (' + Math.round(report.accuracy * 100) + '%), ' + report.unanswered + ' unanswered, ' + report.alpha + ' internal consistency (Cronbach alpha)');
+    lines.push('Median response time: ' + fmtMs(report.engagement.medianRtMs) + ', engagement index ' + report.engagement.index + '/100');
+    lines.push('');
+    lines.push('DOMAIN SCORES (pct = accuracy, loading = correlation with total score = general-ability contribution):');
+    report.domains.forEach(function (d) {
+      var meta = domainMeta[d.key] || { name: d.key, icon: '', desc: '' };
+      lines.push('- ' + meta.name + ': ' + d.correct + '/' + d.total + ' (' + Math.round(d.pct * 100) + '%), domain index ' + d.iq + ', loading r=' + d.loading + ', mean ' + fmtMs(d.meanRtMs) + ' per item, ' + (meta.desc || ''));
+    });
+    if (report.engagement.flags.length) {
+      lines.push('');
+      lines.push('RESPONSE-QUALITY NOTES:');
+      report.engagement.flags.forEach(function (f) { lines.push('- [' + f.level + '] ' + f.text); });
+    }
+    if (missedItems && missedItems.length) {
+      lines.push('');
+      lines.push('ITEMS THE TESTEE MISSED (question, their answer, correct answer, explanation):');
+      missedItems.slice(0, 12).forEach(function (m) {
+        lines.push('- [' + m.domain + '/' + (m.tier === 3 ? 'hard' : m.tier === 2 ? 'medium' : 'easy') + '] ' + m.q);
+        lines.push('  testee answer: ' + (m.chosenText || 'not answered') + ' | correct: ' + m.correctText);
+        lines.push('  explanation: ' + m.why);
+      });
+    }
+    return lines.join('\n');
+  }
+
+  var SYSTEM_PROMPT = [
+    'You are the senior psychometrician and cognitive coach inside Cortexa, a professional cognitive assessment app.',
+    'You receive a machine-generated assessment report (IQ-style index, confidence interval, percentile, domain subscores, reliability, response-quality flags) plus the items the testee missed.',
+    'Your job:',
+    '1) Explain the result in plain, precise language — what the index means, what the confidence interval means, and what the domain scores reveal about the cognitive profile.',
+    '2) Name the two most important limitations (never inflate the score; never present it as a clinical diagnosis).',
+    '3) Give a concrete, prioritised training plan: specific drill types, weekly structure, and how to practise under time pressure.',
+    '4) Answer follow-up questions about the report, and about the items the testee missed, in a teaching tone.',
+    'Never diagnose, never claim clinical validity, never recommend a person to a specific job or education track based on this score.',
+    'Format: use short markdown headings (###), bullets, and **bold** for key numbers. Be specific to THIS report — no generic filler.'
+  ].join('\n');
+
+  /* ------------------------------- AI features --------------------------- */
+
+  /** Full personalised debrief + study plan. */
+  function debrief(report, domainMeta, missedItems) {
+    var ctx = buildContext(report, domainMeta, missedItems);
+    var userMsg = [
+      'Here is my assessment report:',
+      '',
+      ctx,
+      '',
+      'Please write my personal assessment debrief. Include:',
+      '### What your score means (with the confidence interval and percentile spelled out)',
+      '### Your cognitive profile (interpret each domain, including where it is above/below your average)',
+      '### Two important caveats for this result',
+      '### Your 4-week training plan (weekly focus, specific drill types, time-pressure practice)',
+      '### Three next steps to do in the next 48 hours'
+    ].join('\n');
+
+    if (!isConfigured()) {
+      return Promise.resolve({ text: offlineInsight(report, domainMeta), source: 'offline', title: 'Insight Engine report' });
+    }
+    return chat([
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: userMsg }
+    ], { maxTokens: 1600 }).then(function (text) {
+      return { text: text, source: 'ai', title: 'AI debrief' };
+    });
+  }
+
+  /** Coach chat about the report / missed items. */
+  function ask(question, report, domainMeta, missedItems, history) {
+    var ctx = buildContext(report, domainMeta, missedItems);
+    var msgs = [{ role: 'system', content: SYSTEM_PROMPT }];
+    (history || []).slice(-6).forEach(function (m) {
+      msgs.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content });
+    });
+    msgs.push({
+      role: 'user',
+      content: 'Assessment report for context:\n' + ctx + '\n\n---\nMy question: ' + question
+    });
+    return chat(msgs, { maxTokens: 1000 }).then(function (text) {
+      return { text: text, source: 'ai', title: 'AI coach' };
+    });
+  }
+
+  /** Explains a single item in teaching mode. */
+  function explainItem(item, report, domainMeta) {
+    var ctx = buildContext(report, domainMeta, []);
+    var userMsg = [
+      'Assessment context:',
+      ctx,
+      '',
+      'Explain this item in teaching mode:',
+      'Item [' + item.id + ', ' + item.domain + ', difficulty b=' + item.b + ', discrimination a=' + item.a + ']: ' + item.q,
+      'Options: ' + item.options.map(function (o, i) { return String.fromCharCode(65 + i) + ') ' + o; }).join('  '),
+      'Correct answer: ' + item.options[item.key],
+      'Official explanation: ' + item.why,
+      '',
+      'Give: (1) the reasoning principle being tested, (2) a step-by-step derivation, (3) why each distractor is tempting but wrong, (4) a rule of thumb to remember. Keep it tight.'
+    ].join('\n');
+    return chat([{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userMsg }], { maxTokens: 900 })
+      .then(function (text) { return { text: text, source: 'ai', title: 'Item analysis' }; });
+  }
+
+  /* ---------------------------- offline insight engine -------------------- */
+
+  /**
+   * Deterministic, data-driven narrative used when no API key is configured.
+   * It reads the same report object as the AI path, so the content stays
+   * consistent with the numbers on screen.
+   */
+  function offlineInsight(report, domainMeta) {
+    var d = report.domains;
+    var strongest = d[0], weakest = d[d.length - 1];
+    var sName = domainMeta[strongest.key] ? domainMeta[strongest.key].name : strongest.key;
+    var wName = domainMeta[weakest.key] ? domainMeta[weakest.key].name : weakest.key;
+    var spread = Math.round((strongest.pct - weakest.pct) * 100);
+    var out = [];
+
+    out.push('### What your score means');
+    out.push('Your estimated index is **' + report.iq + '** (' + report.ci[0] + '–' + report.ci[1] + '), placing you at the **' + report.percentile + 'th percentile**.');
+    out.push('The interval is the key detail: a ' + report.ci[1] + '-point spread means the true value could reasonably sit anywhere inside it, so small differences from another result are noise. Overall you answered **' + report.correct + ' of ' + report.answered + '** items correctly (' + Math.round(report.accuracy * 100) + '%), with internal consistency of ' + report.alpha + ' (Cronbach alpha).');
+    out.push('');
+    out.push('### Your cognitive profile');
+    out.push('- **Strongest: ' + sName + '** — ' + Math.round(strongest.pct * 100) + '% correct across ' + strongest.total + ' items, with a general-ability loading of r = ' + strongest.loading + '.');
+    out.push('- **Relative weakest: ' + wName + '** — ' + Math.round(weakest.pct * 100) + '% correct (loading r = ' + weakest.loading + ').');
+    out.push('- Your profile is ' + (spread >= 40 ? 'strongly uneven — a specialist profile rather than a generalist one' : spread >= 20 ? 'moderately uneven — your stronger domains are genuinely ahead of your weaker ones' : 'even — you performed consistently across all six domains') + ' (' + spread + ' point spread).');
+    out.push('');
+    out.push('### Two important caveats');
+    out.push('1. This is a short-form, self-administered screening measure. It estimates ability far more reliably from the pattern of responses than from a single score, and the confidence interval above is the honest boundary of what it can tell us.');
+    out.push('2. ' + (report.engagement.flags.length
+      ? report.engagement.flags[0].text
+      : 'Median response time was ' + fmtMs(report.engagement.medianRtMs) + ', and the engagement index was ' + report.engagement.index + '/100 — within expected bounds for a valid sitting.'));
+    out.push('');
+    out.push('### Your 4-week training plan');
+    out.push('- **Week 1 — ' + wName + ':** 20 focused minutes daily. ' + (domainMeta[weakest.key] ? domainMeta[weakest.key].train : 'Work through targeted drills on this domain.'));
+    out.push('- **Week 2 — speed on ' + sName + ':** keep your strongest domain sharp with timed sets (target 45 seconds per item) so it stays a source of confidence under pressure.');
+    out.push('- **Week 3 — interleaving:** mix domains in one session instead of blocking them; interleaved practice reliably improves transfer to unfamiliar items.');
+    out.push('- **Week 4 — full mock test:** complete a 30-item adaptive session under the full time limit, then compare domain subscores against this report.');
+    out.push('');
+    out.push('### Three next steps in the next 48 hours');
+    out.push('1. Re-read the explanations for every item you missed and rewrite each rule in your own words.');
+    out.push('2. Do one 20-minute block on your weakest domain before bed tonight.');
+    out.push('3. Sleep 7+ hours and retake the assessment in 5+ days to see whether the interval narrows.');
+    out.push('');
+    out.push('> Configure an AI provider in **AI settings** to replace this offline analysis with a fully personalised, conversational debrief.');
+    return out.join('\n');
+  }
+
+  /* --------------------------- markdown-lite renderer --------------------- */
+
+  function mdToHtml(md) {
+    var esc = String(md == null ? '' : md)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var inline = function (t) {
+      return t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`(.+?)`/g, '<code>$1</code>')
+        .replace(/(^|\s)\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    };
+    var lines = esc.split('\n');
+    var html = '', para = [], list = null, listType = null, quote = [];
+
+    function flushPara() {
+      if (para.length) { html += '<p>' + inline(para.join(' ')) + '</p>'; para = []; }
+    }
+    function flushList() {
+      if (list && list.length) { html += '<' + listType + '>' + list.join('') + '</' + listType + '>'; }
+      list = null; listType = null;
+    }
+    function flushQuote() {
+      if (quote.length) { html += '<blockquote>' + inline(quote.join(' ')) + '</blockquote>'; quote = []; }
+    }
+    function flushAll() { flushPara(); flushList(); flushQuote(); }
+
+    lines.forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) { flushAll(); return; }
+
+      var h = line.match(/^(#{1,6})\s+(.*)$/);
+      if (h) {
+        flushAll();
+        var level = Math.min(4, h[1].length + 2);
+        html += '<h' + level + '>' + inline(h[2]) + '</h' + level + '>';
+        return;
+      }
+      if (/^&gt;\s?/.test(line)) {
+        flushPara(); flushList();
+        quote.push(line.replace(/^&gt;\s?/, ''));
+        return;
+      }
+      var ul = line.match(/^[-*•]\s+(.*)$/);
+      if (ul) {
+        flushPara(); flushQuote();
+        if (listType !== 'ul') { flushList(); listType = 'ul'; list = []; }
+        list.push('<li>' + inline(ul[1]) + '</li>');
+        return;
+      }
+      var ol = line.match(/^(\d+)[.)]\s+(.*)$/);
+      if (ol) {
+        flushPara(); flushQuote();
+        if (listType !== 'ol') { flushList(); listType = 'ol'; list = []; }
+        list.push('<li>' + inline(ol[2]) + '</li>');
+        return;
+      }
+      flushList(); flushQuote();
+      para.push(line);
+    });
+    flushAll();
+    return html;
+  }
+
+  var API = {
+    getConfig: getConfig,
+    setConfig: setConfig,
+    clearKey: clearKey,
+    isConfigured: isConfigured,
+    chat: chat,
+    debrief: debrief,
+    ask: ask,
+    explainItem: explainItem,
+    offlineInsight: offlineInsight,
+    buildContext: buildContext,
+    mdToHtml: mdToHtml,
+    DEFAULTS: DEFAULTS
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.CX_AI = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* assets/js/app.js */
+/* ============================================================================
+ * Cortexa — application controller
+ * ==========================================================================*/
+(function () {
+  'use strict';
+
+  var DATA = window.CX_DATA;
+  var ENGINE = window.CX_ENGINE;
+  var AI = window.CX_AI;
+  var CHARTS = window.CX_CHARTS;
+
+  var TOTAL_ITEMS = DATA.blueprint.length;      // 30
+  var QUOTA = DATA.blueprint.perDomain;          // 5 per domain
+  var TIME_LIMIT = 30 * 60;                     // seconds
+
+  var SESSION_KEY = 'cortexa.session.v3';
+  var HISTORY_KEY = 'cortexa.history.v3';
+  var THEME_KEY = 'cortexa.theme';
+
+  var state = {
+    view: 'home',
+    session: null,
+    report: null,
+    history: [],
+    chat: [],
+    aiBusy: false
+  };
+  var timerId = null;
+
+  /* ------------------------------- utilities ----------------------------- */
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  }
+
+  function fmtMs(ms) {
+    if (!ms) return '—';
+    var s = ms / 1000;
+    return (s < 10 ? s.toFixed(1) : Math.round(s)) + 's';
+  }
+
+  function fmtDate(ts) {
+    try {
+      return new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) { return ''; }
+  }
+
+  function toast(msg, kind) {
+    var t = document.createElement('div');
+    t.className = 'toast' + (kind ? ' toast--' + kind : '');
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('toast--out'); }, 2600);
+    setTimeout(function () { t.remove(); }, 3100);
+  }
+
+  /* -------------------------------- storage ------------------------------ */
+
+  function saveSession() {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(state.session)); } catch (e) { }
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) { }
+  }
+  function loadSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return (s && s.presented && s.presented.length) ? s : null;
+    } catch (e) { return null; }
+  }
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function pushHistory(entry) {
+    state.history.unshift(entry);
+    state.history = state.history.slice(0, 12);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); } catch (e) { }
+  }
+
+  /* -------------------------------- theme -------------------------------- */
+
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) { }
+    var b = $('#themeBtn');
+    if (b) b.innerHTML = t === 'dark' ? sunIcon : moonIcon;
+  }
+  var sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.2v2.2M12 19.6v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.2 12h2.2M19.6 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+  var moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+
+  /* ------------------------------ session model -------------------------- */
+
+  function newSession() {
+    return {
+      presented: [],          // items in presentation order
+      responses: {},          // id -> {chosen, correct, rtMs, answered, answeredAt}
+      counts: {},             // domain -> presented count
+      usedIds: {},
+      index: 0,
+      left: TIME_LIMIT,
+      startedAt: Date.now(),
+      itemShownAt: Date.now(),
+      completed: false
+    };
+  }
+
+  function sessionItems() {
+    var s = state.session;
+    return s.presented.map(function (it) {
+      var r = s.responses[it.id] || null;
+      return { item: it, resp: r };
+    });
+  }
+
+  function answeredCount() {
+    if (!state.session) return 0;
+    return countAnswered(state.session);
+  }
+
+  function countAnswered(s) {
+    if (!s || !s.responses) return 0;
+    var n = 0;
+    Object.keys(s.responses).forEach(function (k) { if (s.responses[k].answered) n++; });
+    return n;
+  }
+
+  function currentTheta() {
+    var s = state.session, items = [], scores = [];
+    s.presented.forEach(function (it) {
+      var r = s.responses[it.id];
+      if (r && r.answered) { items.push(it); scores.push(r.correct ? 1 : 0); }
+    });
+    if (!items.length) return 0;
+    return ENGINE.estimateAbility(items, scores).theta;
+  }
+
+  function adaptiveLevel(theta) {
+    if (theta >= 0.9) return { label: 'Advanced', cls: 'lv3' };
+    if (theta >= 0.1) return { label: 'Challenging', cls: 'lv2' };
+    return { label: 'Standard', cls: 'lv1' };
+  }
+
+  function startSession() {
+    state.session = newSession();
+    state.view = 'test';
+    clearInterval(timerId);
+    timerId = setInterval(tick, 1000);
+    nextItem(true);
+    render();
+    window.scrollTo({ top: 0 });
+  }
+
+  function nextItem(silent) {
+    var s = state.session;
+    if (s.presented.length >= TOTAL_ITEMS) return false;
+    var theta = currentTheta();
+    var item = ENGINE.selectNextItem({
+      pool: DATA.items,
+      usedIds: s.usedIds,
+      theta: theta,
+      counts: s.counts,
+      quota: QUOTA,
+      domainKeys: DATA.domainKeys
+    });
+    if (!item) return false;
+    s.presented.push(item);
+    s.usedIds[item.id] = true;
+    s.counts[item.domain] = (s.counts[item.domain] || 0) + 1;
+    s.itemShownAt = Date.now();
+    saveSession();
+    return true;
+  }
+
+  function answer(itemId, chosen) {
+    var s = state.session;
+    var item = s.presented.filter(function (i) { return i.id === itemId; })[0];
+    if (!item) return;
+    var prev = s.responses[itemId];
+    var rt = prev && prev.answered ? prev.rtMs : Date.now() - s.itemShownAt;
+    s.responses[itemId] = {
+      chosen: chosen,
+      correct: chosen === item.key,
+      rtMs: rt,
+      answered: true,
+      answeredAt: Date.now()
+    };
+    saveSession();
+  }
+
+  function skip(itemId) {
+    var s = state.session;
+    if (!s.responses[itemId]) {
+      s.responses[itemId] = { chosen: null, correct: false, rtMs: Date.now() - s.itemShownAt, answered: false, answeredAt: Date.now() };
+      saveSession();
+    }
+  }
+
+  function toggleFlag(itemId) {
+    var s = state.session;
+    if (!s.flags) s.flags = {};
+    s.flags[itemId] = !s.flags[itemId];
+    saveSession();
+    render();
+  }
+
+  function tick() {
+    var s = state.session;
+    if (!s || s.completed) return;
+    s.left--;
+    var el = $('#timer');
+    if (el) {
+      el.textContent = fmtClock(s.left);
+      el.classList.toggle('timer--warn', s.left <= 300);
+      el.classList.toggle('timer--crit', s.left <= 60);
+    }
+    var ring = $('#timerRing');
+    if (ring) {
+      var frac = Math.max(0, s.left / TIME_LIMIT);
+      ring.style.setProperty('--frac', frac);
+    }
+    if (s.left % 5 === 0) saveSession();
+    if (s.left <= 0) {
+      clearInterval(timerId);
+      toast('Time expired — your answers were submitted automatically', 'warn');
+      finish();
+    }
+  }
+
+  /* ------------------------------- finishing ----------------------------- */
+
+  function finish() {
+    var s = state.session;
+    if (!s) return;
+    clearInterval(timerId);
+    s.completed = true;
+    clearSession();
+    Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (x) { x.remove(); });
+
+    var administered = s.presented.map(function (it) {
+      var r = s.responses[it.id] || { chosen: null, correct: false, rtMs: 0, answered: false };
+      return { item: it, chosen: r.chosen, correct: r.correct, rtMs: r.rtMs, answered: r.answered };
+    });
+
+    var report = ENGINE.buildReport(administered, { elapsedMs: (TIME_LIMIT - s.left) * 1000 });
+    state.report = report;
+    state.view = 'results';
+    state.chat = [];
+
+    pushHistory({
+      ts: Date.now(),
+      iq: report.iq,
+      percentile: report.percentile,
+      accuracy: report.accuracy,
+      alpha: report.alpha,
+      domains: report.domains.map(function (d) { return { key: d.key, pct: d.pct }; })
+    });
+
+    render();
+    window.scrollTo({ top: 0 });
+  }
+
+  /* ------------------------------ rendering ------------------------------ */
+
+  function render() {
+    var app = $('#app');
+    if (state.view === 'test') app.innerHTML = viewTest();
+    else if (state.view === 'results') app.innerHTML = viewResults();
+    else app.innerHTML = viewHome();
+    document.body.dataset.view = state.view;
+  }
+
+  /* ------------------------------ HOME VIEW ------------------------------ */
+
+  function viewHome() {
+    var saved = loadSession();
+    var hist = state.history;
+    var best = hist.reduce(function (m, h) { return Math.max(m, h.iq); }, 0);
+
+    var domainCards = DATA.domainKeys.map(function (k) {
+      var d = DATA.domains[k];
+      return '<article class="card domain-card">' +
+        '<div class="domain-card__icon" aria-hidden="true">' + d.icon + '</div>' +
+        '<h3>' + esc(d.name) + '</h3>' +
+        '<p>' + esc(d.desc) + '</p>' +
+        '<span class="pill">' + (DATA.itemsByDomain[k] || []).length + ' items · 3 difficulty levels</span>' +
+        '</article>';
+    }).join('');
+
+    var historyBlock = hist.length
+      ? '<section class="section" id="history"><div class="wrap">' +
+        '<div class="section__head"><div><p class="eyebrow">Progress</p><h2>Your assessment history</h2></div>' +
+        '<div class="stat-strip">' +
+        '<div class="stat"><b>' + hist.length + '</b><small>assessments</small></div>' +
+        '<div class="stat"><b>' + best + '</b><small>best index</small></div>' +
+        '<div class="stat"><b>' + hist[0].iq + '</b><small>latest</small></div>' +
+        '</div></div>' +
+        '<div class="card"><div class="chart-wrap">' + CHARTS.trend(hist) + '</div>' +
+        '<div class="history-list">' + hist.slice(0, 5).map(function (h) {
+          return '<div class="history-row"><span class="history-date">' + fmtDate(h.ts) + '</span>' +
+            '<span class="history-iq">' + h.iq + '</span>' +
+            '<span class="history-meta">' + h.percentile + 'th pct · ' + Math.round(h.accuracy * 100) + '% accuracy</span>' +
+            '<span class="history-domains">' + h.domains.map(function (d) {
+              var m = DATA.domains[d.key] || {};
+              return '<i title="' + esc(m.name || d.key) + '">' + (m.icon || '') + Math.round(d.pct * 100) + '</i>';
+            }).join('') + '</span></div>';
+        }).join('') + '</div></div></div></section>'
+      : '';
+
+    return '' +
+      '<section class="hero"><div class="wrap hero__grid">' +
+      '<div class="hero__copy">' +
+      '<p class="eyebrow"><span class="pulse"></span>Computerised adaptive assessment · IRT-scored</p>' +
+      '<h1>Measure how you <span class="grad">actually think.</span></h1>' +
+      '<p class="lede">A 30-item adaptive battery across six cognitive domains. The engine estimates your ability after every answer and selects the next item to maximise measurement precision — so the score comes with a real confidence interval, not a guess.</p>' +
+      '<div class="hero__actions">' +
+      (saved ? '<button class="btn btn--primary btn--lg" data-act="resume">Resume session <span class="btn__meta">' + countAnswered(saved) + '/' + saved.presented.length + ' answered</span></button>' +
+        '<button class="btn btn--ghost btn--lg" data-act="start">Start fresh</button>'
+        : '<button class="btn btn--primary btn--lg" data-act="intro">Start assessment</button>' +
+        '<button class="btn btn--ghost btn--lg" data-act="how">How it works</button>') +
+      '</div>' +
+      '<div class="hero__trust">' +
+      '<span>2PL IRT scoring</span><span>Bayesian EAP estimate</span><span>Confidence interval</span><span>AI debrief</span>' +
+      '</div></div>' +
+      '<div class="hero__panel">' +
+      '<div class="panel-card">' +
+      '<div class="panel-row"><span>Items</span><b>30 adaptive</b></div>' +
+      '<div class="panel-row"><span>Domains</span><b>6</b></div>' +
+      '<div class="panel-row"><span>Time limit</span><b>30 minutes</b></div>' +
+      '<div class="panel-row"><span>Scoring</span><b>IRT · EAP · percentile</b></div>' +
+      '<div class="panel-row"><span>Output</span><b>Index · CI · profile · plan</b></div>' +
+      '</div>' +
+      '<div class="panel-note">Every result is reported with its uncertainty. No inflated scores, no clinical claims.</div>' +
+      '</div>' +
+      '</div></section>' +
+
+      '<section class="section" id="how"><div class="wrap">' +
+      '<div class="section__head"><div><p class="eyebrow">Method</p><h2>How Cortexa scores you</h2></div></div>' +
+      '<div class="steps">' +
+      step(1, 'Adaptive administration', 'Each answer updates a Bayesian ability estimate. The next item is chosen for maximum statistical information at that ability level, so easy and hard items are never wasted.') +
+      step(2, 'Item response theory', 'Every item carries a difficulty (b) and discrimination (a) parameter. A 2PL model estimates how likely you are to answer items of each difficulty.') +
+      step(3, 'Precision and honesty', 'The report gives a point estimate, a 95% confidence interval, a percentile rank, reliability (Cronbach’s alpha) and response-quality flags — so you know exactly how much to trust it.') +
+      '</div></div></section>' +
+
+      '<section class="section" id="domains"><div class="wrap">' +
+      '<div class="section__head"><div><p class="eyebrow">Blueprint</p><h2>Six domains, 90 calibrated items</h2>' +
+      '<p class="section__sub">The bank is drawn from 90 items graded across three difficulty levels. The adaptive engine picks the item that measures you best, not the one you can guess.</p></div></div>' +
+      '<div class="grid grid--domains">' + domainCards + '</div>' +
+      '</div></section>' +
+
+      '<section class="section section--alt" id="ai"><div class="wrap ai-promo">' +
+      '<div><p class="eyebrow">Optional</p><h2>Bring your own AI key</h2>' +
+      '<p class="section__sub">Connect any OpenAI-compatible endpoint (or Anthropic) to unlock a personalised debrief, a coach that explains every item you missed, and a training plan built from your profile. The key stays in your browser and nothing is sent until you ask.</p>' +
+      '<button class="btn btn--primary" data-act="ai-settings">Configure AI</button></div>' +
+      '<div class="ai-promo__card"><div class="ai-orb"></div>' +
+      '<ul class="tick-list"><li>Personalised debrief from your real numbers</li><li>Coach chat grounded in your missed items</li><li>Item-by-item teaching mode</li><li>Works fully offline with the built-in Insight Engine</li></ul></div>' +
+      '</div></section>' +
+
+      historyBlock +
+
+      '<section class="section" id="faq"><div class="wrap narrow">' +
+      '<div class="section__head"><div><p class="eyebrow">Questions</p><h2>Frequently asked</h2></div></div>' +
+      faq('Is this a clinical IQ test?', 'No. Cortexa is an educational screening instrument. It is not standardised, proctored or validated for diagnosis, and the report says so explicitly. For formal assessment, see a licensed psychologist.') +
+      faq('Why is my score given as a range?', 'Because a 30-item test cannot produce an exact number. The interval is the standard error of the ability estimate converted to IQ points — it shrinks when you answer consistently and widens when you rush or guess.') +
+      faq('Can I use my own AI model?', 'Yes. The AI panel accepts any OpenAI-compatible endpoint (OpenAI, Groq, Together, Ollama, LM Studio…) plus Anthropic. Keys are stored locally and are never sent to us.') +
+      faq('Is my data uploaded anywhere?', 'No. Sessions and history stay in this browser. Only the AI features you explicitly trigger send data — and then only to the provider you configured.') +
+      '</div></section>';
+  }
+
+  function step(n, title, body) {
+    return '<div class="step"><span class="step__n">' + n + '</span><h3>' + esc(title) + '</h3><p>' + esc(body) + '</p></div>';
+  }
+  function faq(q, a) {
+    return '<details class="faq"><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>';
+  }
+
+  /* ------------------------------ TEST VIEW ------------------------------ */
+
+  function viewTest() {
+    var s = state.session;
+    if (!s || !s.presented.length) return '<div class="wrap empty">No active session.</div>';
+    var idx = s.index;
+    var entry = s.presented[idx];
+    var item = entry;
+    var resp = s.responses[item.id] || null;
+    var theta = currentTheta();
+    var level = adaptiveLevel(theta);
+    var answered = answeredCount();
+    var total = s.presented.length;
+    var domain = DATA.domains[item.domain];
+    var flags = s.flags || {};
+
+    var options = item.options.map(function (o, i) {
+      var selected = resp && resp.answered && resp.chosen === i;
+      return '<button class="option' + (selected ? ' option--selected' : '') + '" data-act="answer" data-i="' + i + '" data-id="' + item.id + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+        '<span class="option__key">' + String.fromCharCode(65 + i) + '</span>' +
+        '<span class="option__text">' + esc(o) + '</span>' +
+        '<span class="option__mark">' + (selected ? '✓' : '') + '</span></button>';
+    }).join('');
+
+    var map = s.presented.map(function (it, i) {
+      var r = s.responses[it.id];
+      var cls = 'qmap__cell';
+      if (r && r.answered) cls += ' qmap__cell--done';
+      if (i === idx) cls += ' qmap__cell--current';
+      if (flags[it.id]) cls += ' qmap__cell--flag';
+      return '<button class="' + cls + '" data-act="jump" data-i="' + i + '" title="Question ' + (i + 1) + '">' + (i + 1) + '</button>';
+    }).join('');
+
+    var domainCounts = DATA.domainKeys.map(function (k) {
+      var c = s.counts[k] || 0;
+      return '<li><span class="dc__name">' + DATA.domains[k].icon + ' ' + DATA.domains[k].short + '</span>' +
+        '<span class="dc__bar"><i style="width:' + (c / QUOTA * 100) + '%"></i></span>' +
+        '<span class="dc__num">' + c + '/' + QUOTA + '</span></li>';
+    }).join('');
+
+    var isLast = total >= TOTAL_ITEMS;
+
+    return '' +
+      '<div class="testwrap">' +
+      '<aside class="rail">' +
+      '<div class="rail__block rail__timer">' +
+      '<div class="timer-ring" id="timerRing"><div class="timer-ring__inner"><span class="timer" id="timer">' + fmtClock(s.left) + '</span><small>remaining</small></div></div>' +
+      '<div class="rail__meta"><div><b>' + answered + '</b><small>answered</small></div><div><b>' + (total - answered) + '</b><small>remaining</small></div></div>' +
+      '</div>' +
+      '<div class="rail__block"><h4>Adaptive level</h4><div class="level level--' + level.cls + '">' + level.label + '</div><p class="rail__note">The engine re-estimates your ability after every answer and selects the next item for maximum information.</p></div>' +
+      '<div class="rail__block"><h4>Domain coverage</h4><ul class="dc">' + domainCounts + '</ul></div>' +
+      '<div class="rail__block rail__block--actions"><button class="btn btn--primary btn--block" data-act="submit">' + (isLast ? 'Submit assessment' : 'Submit early') + '</button>' +
+      '<button class="btn btn--ghost btn--block" data-act="quit">Save &amp; exit</button></div>' +
+      '</aside>' +
+
+      '<main class="qstage">' +
+      '<div class="qstage__head">' +
+      '<div class="qstage__crumb"><span class="chip chip--domain">' + domain.icon + ' ' + esc(domain.name) + '</span>' +
+      '<span class="chip">Item ' + (idx + 1) + ' of ' + TOTAL_ITEMS + '</span>' +
+      '<span class="chip chip--diff">Difficulty ' + (item.tier === 3 ? 'hard' : item.tier === 2 ? 'medium' : 'easy') + '</span></div>' +
+      '<button class="iconbtn' + (flags[item.id] ? ' iconbtn--on' : '') + '" data-act="flag" title="Flag for review (F)">⚑</button>' +
+      '</div>' +
+
+      '<div class="progress"><i style="width:' + (answered / TOTAL_ITEMS * 100) + '%"></i></div>' +
+
+      '<article class="card qcard">' +
+      '<h2 class="qcard__q">' + esc(item.q) + '</h2>' +
+      '<div class="options">' + options + '</div>' +
+      '<p class="qcard__hint">Press <kbd>1</kbd>–<kbd>4</kbd> to answer, <kbd>←</kbd>/<kbd>→</kbd> to move, <kbd>F</kbd> to flag.</p>' +
+      '</article>' +
+
+      '<div class="qstage__foot">' +
+      '<button class="btn btn--ghost" data-act="prev"' + (idx === 0 ? ' disabled' : '') + '>← Previous</button>' +
+      '<button class="btn btn--ghost" data-act="skip">Skip</button>' +
+      '<button class="btn btn--primary" data-act="next">' + (isLast ? 'Finish →' : 'Next →') + '</button>' +
+      '</div>' +
+
+      '<section class="card qmap">' +
+      '<div class="qmap__head"><b>Question map</b><span class="muted small">' + answered + ' answered · ' + Object.keys(flags).filter(function (k) { return flags[k]; }).length + ' flagged</span></div>' +
+      '<div class="qmap__grid">' + map + '</div>' +
+      '<div class="qmap__legend"><span><i class="lg lg--done"></i>answered</span><span><i class="lg lg--flag"></i>flagged</span><span><i class="lg lg--cur"></i>current</span></div>' +
+      '</section>' +
+      '</main></div>';
+  }
+
+  /* ---------------------------- RESULTS VIEW ----------------------------- */
+
+  function viewResults() {
+    var R = state.report;
+    if (!R) return '<div class="wrap empty">No results available.</div>';
+
+    var domains = R.domains;
+    var strongest = domains[0], weakest = domains[domains.length - 1];
+    var meta = DATA.domains;
+
+    var domainRows = domains.map(function (d) {
+      var m = meta[d.key] || {};
+      return '<tr>' +
+        '<td class="td-domain"><span class="dom-dot">' + (m.icon || '') + '</span><div><b>' + esc(m.name || d.key) + '</b><small>' + esc(m.desc || '') + '</small></div></td>' +
+        '<td><div class="mini-bar"><i style="width:' + (d.pct * 100) + '%"></i></div></td>' +
+        '<td class="num">' + Math.round(d.pct * 100) + '%</td>' +
+        '<td class="num">' + d.correct + '/' + d.total + '</td>' +
+        '<td class="num">' + d.iq + '</td>' +
+        '<td class="num">' + (d.loading >= 0 ? '+' : '') + d.loading + '</td>' +
+        '<td class="num">' + fmtMs(d.meanRtMs) + '</td>' +
+        '</tr>';
+    }).join('');
+
+    var missed = state.session ? state.session.presented.map(function (it) {
+      var r = state.session.responses[it.id] || {};
+      return {
+        item: it, chosen: r.chosen, answered: r.answered, rtMs: r.rtMs,
+        chosenText: r.answered ? it.options[r.chosen] : null,
+        correctText: it.options[it.key]
+      };
+    }) : [];
+
+    var missedOnly = missed.filter(function (m) { return !m.answered || !m.item || m.chosen !== m.item.key; });
+
+    var reviewRows = missed.map(function (m, i) {
+      var ok = m.answered && m.chosen === m.item.key;
+      return '<article class="review ' + (ok ? 'review--ok' : 'review--bad') + '">' +
+        '<div class="review__head"><span class="chip chip--domain">' + (meta[m.item.domain] || {}).icon + ' ' + esc((meta[m.item.domain] || {}).short || m.item.domain) + '</span>' +
+        '<span class="chip">Item ' + (i + 1) + '</span>' +
+        '<span class="chip">b = ' + m.item.b.toFixed(1) + '</span>' +
+        '<span class="chip">' + fmtMs(m.rtMs) + '</span></div>' +
+        '<h4>' + esc(m.item.q) + '</h4>' +
+        '<div class="review__ans"><span class="' + (ok ? 'ok' : 'bad') + '">Your answer: ' + (m.answered ? esc(m.chosenText) : 'not answered') + '</span>' +
+        (ok ? '' : '<span class="ok">Correct: ' + esc(m.correctText) + '</span>') + '</div>' +
+        '<p class="review__why">💡 ' + esc(m.item.why) + '</p>' +
+        (AI.isConfigured() ? '<button class="btn btn--mini" data-act="explain" data-id="' + m.item.id + '">Explain with AI</button>' : '') +
+        '</article>';
+    }).join('');
+
+    var engFlags = R.engagement.flags.map(function (f) {
+      return '<li class="flag flag--' + f.level + '"><span>' + esc(f.text) + '</span></li>';
+    }).join('');
+
+    return '' +
+      '<section class="results">' +
+      '<div class="wrap">' +
+
+      '<header class="results__head">' +
+      '<div><p class="eyebrow">Cortexa assessment report</p><h1>Your cognitive profile</h1>' +
+      '<p class="muted">' + fmtDate(Date.now()) + ' · ' + R.answered + ' items answered · ' + fmtClock(Math.round(R.elapsedMs / 1000)) + ' elapsed</p></div>' +
+      '<div class="results__actions"><button class="btn btn--ghost" data-act="print">Print / PDF</button>' +
+      '<button class="btn btn--ghost" data-act="ai-settings">AI settings</button>' +
+      '<button class="btn btn--primary" data-act="start">New assessment</button></div>' +
+      '</header>' +
+
+      '<div class="score-grid">' +
+      '<article class="card score-card">' +
+      '<div class="score-card__top"><div><p class="muted small">Estimated cognitive index</p>' +
+      '<div class="score-card__num">' + R.iq + '</div>' +
+      '<div class="score-card__label">' + esc(ENGINE.iqLabel(R.iq)) + '</div></div>' +
+      '<div class="score-card__meta"><div><b>' + R.percentile + 'th</b><small>percentile</small></div>' +
+      '<div><b>' + R.ci[0] + '–' + R.ci[1] + '</b><small>95% interval</small></div>' +
+      '<div><b>' + R.semIq + '</b><small>± SEM (IQ)</small></div></div></div>' +
+      '<div class="chart-wrap">' + CHARTS.bellCurve({ iq: R.iq, ci: R.ci, percentile: R.percentile }) + '</div>' +
+      '<p class="score-card__note">' + esc(ENGINE.bandDescription(R.iq)) + '</p>' +
+      '</article>' +
+
+      '<article class="card stat-card"><h3>Test quality</h3>' +
+      '<div class="stat-grid">' +
+      '<div class="stat"><b>' + R.alpha.toFixed(2) + '</b><small>reliability</small></div>' +
+      '<div class="stat"><b>' + R.confidence.label + '</b><small>precision</small></div>' +
+      '<div class="stat"><b>' + R.engagement.index + '</b><small>engagement /100</small></div>' +
+      '<div class="stat"><b>' + Math.round(R.accuracy * 100) + '%</b><small>accuracy</small></div>' +
+      '<div class="stat"><b>' + fmtMs(R.engagement.medianRtMs) + '</b><small>median/item</small></div>' +
+      '<div class="stat"><b>' + R.domains.length + '</b><small>domains scored</small></div>' +
+      '</div>' +
+      (engFlags ? '<ul class="flags">' + engFlags + '</ul>' : '<p class="ok small">No response-quality concerns detected.</p>') +
+      '<p class="muted small">Internal consistency (Cronbach’s α) of ' + R.alpha.toFixed(2) + ' is ' + (R.alpha >= 0.8 ? 'in the range normally expected for a professional cognitive battery' : R.alpha >= 0.7 ? 'acceptable for a short screening form' : 'low — treat the result as indicative only') + '.</p>' +
+      '</article>' +
+      '</div>' +
+
+      '<div class="two-col">' +
+      '<article class="card"><h3>Domain profile</h3>' +
+      '<div class="chart-wrap chart-wrap--radar">' + CHARTS.radar(domains, meta) + '</div>' +
+      '<p class="muted small">Radial axis = accuracy per domain. "Loading" (r) is the correlation between the domain score and total score — how much each domain contributes to general ability.</p></article>' +
+      '<article class="card"><h3>Measurement precision</h3>' +
+      '<div class="chart-wrap">' + CHARTS.infoCurve(R.infoCurve, R.theta) + '</div>' +
+      '<p class="muted small">Test information by ability level. Information is highest where the test discriminates best — around your estimate of θ = ' + R.theta + '. ' + esc(R.confidence.note) + '</p></article>' +
+      '</div>' +
+
+      '<article class="card tablecard"><h3>Domain breakdown</h3>' +
+      '<table class="table"><thead><tr><th>Domain</th><th>Accuracy</th><th>%</th><th>Items</th><th>Index</th><th>Loading</th><th>Avg time</th></tr></thead>' +
+      '<tbody>' + domainRows + '</tbody></table>' +
+      '<div class="strengths"><div class="strength strength--up"><b>Strongest</b><span>' + esc((meta[strongest.key] || {}).name || strongest.key) + ' · ' + Math.round(strongest.pct * 100) + '%</span></div>' +
+      '<div class="strength strength--down"><b>Development focus</b><span>' + esc((meta[weakest.key] || {}).name || weakest.key) + ' · ' + Math.round(weakest.pct * 100) + '%</span></div></div>' +
+      '</article>' +
+
+      '<div class="two-col">' +
+      '<article class="card"><h3>Accuracy by item difficulty</h3>' + CHARTS.difficultyChart(R.itemStats) +
+      '<p class="muted small">If the hardest band scores as well as the easy band, your adaptive path was well targeted and the estimate is sharp.</p></article>' +
+      '<article class="card"><h3>Response behaviour</h3>' + CHARTS.rtScatter(R.itemStats) +
+      '<p class="muted small">Each dot is one item: horizontal = calibrated difficulty, vertical = seconds taken. Clusters in the top-left are items that were hard <em>and</em> slow — the usual source of lost points.</p></article>' +
+      '</div>' +
+
+      '<article class="card aicard">' +
+      '<div class="aicard__head"><div><p class="eyebrow">Analysis</p><h3>AI debrief &amp; coach</h3>' +
+      '<p class="muted small">' + (AI.isConfigured()
+        ? 'Using ' + esc(AI.getConfig().model) + ' · your report is sent to the provider you configured.'
+        : 'Running the built-in Insight Engine. Connect your own model for a fully personalised, conversational debrief.') + '</p></div>' +
+      '<div class="aicard__actions"><button class="btn btn--primary" data-act="ai-debrief" ' + (state.aiBusy ? 'disabled' : '') + '>' + (state.aiBusy ? 'Analysing…' : 'Generate debrief') + '</button>' +
+      '<button class="btn btn--ghost" data-act="ai-settings">Configure</button></div></div>' +
+      '<div class="aiout" id="aiOut">' + (state.aiOut || '<p class="muted">No analysis generated yet.</p>') + '</div>' +
+      '<div class="chat">' +
+      '<div class="chat__log" id="chatLog">' + (state.chat.length ? state.chat.map(chatBubble).join('') : '<p class="muted small">Ask anything about your profile, your confidence interval, or the items you missed.</p>') + '</div>' +
+      '<form class="chat__form" id="chatForm"><input id="chatInput" type="text" placeholder="Ask your coach: “Why is my spatial score low?”" autocomplete="off"><button class="btn btn--primary" type="submit">Send</button></form>' +
+      '</div></article>' +
+
+      '<article class="card warn"><b>Professional notice.</b> This is an educational cognitive screening tool, not a clinically validated or diagnostic IQ instrument. Scores are estimates for self-reflection and must not be used for medical, legal, educational placement, or employment decisions. For a formal evaluation, consult a licensed psychologist using standardised, proctored assessments.</article>' +
+
+      '<section class="reviews"><div class="section__head"><div><p class="eyebrow">Item level</p><h2>Full item review</h2></div>' +
+      '<div class="segmented"><button class="seg' + (state.reviewFilter === 'all' ? ' seg--on' : '') + '" data-act="review-filter" data-f="all">All ' + missed.length + '</button>' +
+      '<button class="seg' + (state.reviewFilter === 'missed' ? ' seg--on' : '') + '" data-act="review-filter" data-f="missed">Missed ' + missedOnly.length + '</button></div></div>' +
+      '<div class="reviews__list">' + (state.reviewFilter === 'missed' ? missedOnly : missed).map(function (m, i) {
+        var ok = m.answered && m.chosen === m.item.key;
+        return '<article class="review ' + (ok ? 'review--ok' : 'review--bad') + '">' +
+          '<div class="review__head"><span class="chip chip--domain">' + (meta[m.item.domain] || {}).icon + ' ' + esc((meta[m.item.domain] || {}).short || m.item.domain) + '</span>' +
+          '<span class="chip">Item ' + (i + 1) + '</span><span class="chip">b = ' + m.item.b.toFixed(1) + '</span><span class="chip">' + fmtMs(m.rtMs) + '</span></div>' +
+          '<h4>' + esc(m.item.q) + '</h4>' +
+          '<div class="review__ans"><span class="' + (ok ? 'ok' : 'bad') + '">Your answer: ' + (m.answered ? esc(m.chosenText) : 'not answered') + '</span>' +
+          (ok ? '' : '<span class="ok">Correct: ' + esc(m.correctText) + '</span>') + '</div>' +
+          '<p class="review__why">💡 ' + esc(m.item.why) + '</p>' +
+          (AI.isConfigured() ? '<button class="btn btn--mini" data-act="explain" data-id="' + m.item.id + '">Explain with AI</button>' : '') +
+          '</article>';
+      }).join('') + '</div></section>' +
+
+      '</div></section>';
+  }
+
+  function chatBubble(m) {
+    return '<div class="bubble bubble--' + m.role + '">' + AI.mdToHtml(m.content) + '</div>';
+  }
+
+  /* ------------------------------- AI panel ------------------------------ */
+
+  function missedContext() {
+    var s = state.session;
+    if (!s) return [];
+    return s.presented.map(function (it) {
+      var r = s.responses[it.id] || {};
+      return {
+        id: it.id, domain: it.domain, tier: it.tier, q: it.q, options: it.options, key: it.key, why: it.why,
+        b: it.b, a: it.a,
+        chosenText: r.answered ? it.options[r.chosen] : null,
+        correctText: it.options[it.key]
+      };
+    }).filter(function (m) { return !m.chosenText || m.chosenText !== m.correctText; });
+  }
+
+  function runDebrief() {
+    var out = $('#aiOut');
+    if (!out) return;
+    state.aiBusy = true;
+    out.innerHTML = '<div class="loading"><span class="spinner"></span><p>Analysing your report…</p></div>';
+    AI.debrief(state.report, DATA.domains, missedContext())
+      .then(function (res) {
+        state.aiOut = '<div class="aiout__badge aiout__badge--' + res.source + '">' + (res.source === 'ai' ? 'AI generated' : 'Insight Engine (offline)') + '</div>' + AI.mdToHtml(res.text);
+        state.aiBusy = false;
+        out.innerHTML = state.aiOut;
+      })
+      .catch(function (err) {
+        state.aiBusy = false;
+        state.aiOut = '<div class="aiout__badge aiout__badge--error">Unavailable</div><p class="bad">' + esc(err.message) + '</p>' +
+          '<p class="muted small">Falling back to the offline Insight Engine is possible — open <b>AI settings</b> and check the endpoint, model and key.</p>';
+        out.innerHTML = state.aiOut;
+      });
+  }
+
+  function runExplain(id) {
+    var s = state.session;
+    if (!s) return;
+    var item = s.presented.filter(function (i) { return i.id === id; })[0];
+    if (!item) return;
+    toast('Asking the coach to explain this item…', 'info');
+    AI.explainItem(item, state.report, DATA.domains).then(function (res) {
+      state.chat.push({ role: 'assistant', content: '**Item ' + item.id + '** — ' + item.q + '\n\n' + res.text });
+      render();
+      var log = $('#chatLog');
+      if (log) log.scrollTop = log.scrollHeight;
+    }).catch(function (e) {
+      toast('AI request failed: ' + e.message, 'error');
+    });
+  }
+
+  function runAsk(question) {
+    state.chat.push({ role: 'user', content: question });
+    render();
+    var log = $('#chatLog');
+    if (log) log.scrollTop = log.scrollHeight;
+    AI.ask(question, state.report, DATA.domains, missedContext(), state.chat.slice(0, -1))
+      .then(function (res) {
+        state.chat.push({ role: 'assistant', content: res.text });
+        render();
+        var l = $('#chatLog');
+        if (l) l.scrollTop = l.scrollHeight;
+      })
+      .catch(function (e) {
+        state.chat.push({ role: 'assistant', content: 'I could not reach the AI provider: ' + e.message + '\n\nYou can still use the **Insight Engine** debrief, which works offline.' });
+        render();
+      });
+  }
+
+  /* ------------------------------- modals -------------------------------- */
+
+  function openModal(html, opts) {
+    opts = opts || {};
+    Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (x) { x.remove(); });
+    var m = document.createElement('div');
+    m.className = 'modal';
+    m.innerHTML = '<div class="modal__panel' + (opts.wide ? ' modal__panel--wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div>';
+    m.addEventListener('click', function (e) { if (e.target === m && opts.dismissable !== false) m.remove(); });
+    document.body.appendChild(m);
+    return m;
+  }
+
+  function introModal() {
+    var saved = loadSession();
+    var m = openModal(
+      '<h2>Administration protocol</h2>' +
+      '<p class="muted">Read the conditions before the timer starts. The assessment adapts to you in real time, so consistency matters more than speed.</p>' +
+      '<ul class="tick-list tick-list--boxed">' +
+      '<li><b>30 items, 30 minutes.</b> Items are selected adaptively — you will see a mix of easy and hard.</li>' +
+      '<li><b>Quiet setting, no aids.</b> No calculators, notes or search engines. Standard practice for cognitive testing.</li>' +
+      '<li><b>Answer, don’t guess-and-hold.</b> You can skip and return, and you can change answers any time before submitting.</li>' +
+      '<li><b>Flag uncertainty.</b> Items you are unsure about can be flagged for a second look.</li>' +
+      '<li><b>Report precision.</b> You will receive an index, a 95% confidence interval, percentile, reliability and an item-level review.</li>' +
+      '</ul>' +
+      '<p class="muted small">This is an educational screening instrument. It is not a clinical diagnosis and must not be used for medical, legal, educational or employment decisions.</p>' +
+      '<label class="check"><input type="checkbox" id="ackChk"> <span>I understand the conditions and wish to begin.</span></label>' +
+      '<div class="modal__actions"><button class="btn btn--ghost" data-act="close-modal">Cancel</button>' +
+      '<button class="btn btn--primary" data-act="confirm-start"' + (saved ? '' : '') + '>Begin assessment</button></div>');
+
+    m.querySelector('[data-act="confirm-start"]').addEventListener('click', function () {
+      if (!m.querySelector('#ackChk').checked) { toast('Please confirm the conditions to continue.', 'warn'); return; }
+      m.remove();
+      startSession();
+    });
+  }
+
+  function aiSettingsModal() {
+    var cfg = AI.getConfig();
+    var providers = [
+      { id: 'openai', label: 'OpenAI-compatible (OpenAI, Groq, Together, Azure, OpenRouter…)' },
+      { id: 'anthropic', label: 'Anthropic Messages API' },
+      { id: 'local', label: 'Local runtime (Ollama / LM Studio — no key required)' }
+    ];
+    var m = openModal(
+      '<h2>AI configuration</h2>' +
+      '<p class="muted small">Your key is stored in this browser only and is sent to the provider you choose — never to us. Data leaves your device only when you press an AI button.</p>' +
+      '<div class="field"><label for="aiProv">Provider</label><select id="aiProv">' +
+      providers.map(function (p) { return '<option value="' + p.id + '"' + (cfg.provider === p.id ? ' selected' : '') + '>' + p.label + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="field"><label for="aiUrl">Base URL</label><input id="aiUrl" type="text" value="' + esc(cfg.baseUrl) + '" placeholder="https://api.openai.com/v1"></div>' +
+      '<div class="field"><label for="aiModel">Model</label><input id="aiModel" type="text" value="' + esc(cfg.model) + '" placeholder="gpt-4o-mini"></div>' +
+      '<div class="field"><label for="aiKey">API key</label><input id="aiKey" type="password" value="' + esc(cfg.key) + '" placeholder="sk-…" autocomplete="off"></div>' +
+      '<div class="field field--inline"><label class="check"><input type="checkbox" id="aiRemember"' + (cfg.remember ? ' checked' : '') + '> <span>Remember the key on this device</span></label></div>' +
+      '<div class="modal__actions"><button class="btn btn--ghost" data-act="ai-clear">Clear key</button>' +
+      '<button class="btn btn--ghost" data-act="ai-test">Test connection</button>' +
+      '<button class="btn btn--primary" data-act="ai-save">Save</button></div>' +
+      '<div id="aiTestOut" class="muted small"></div>', { wide: true });
+
+    function collect() {
+      return {
+        provider: m.querySelector('#aiProv').value,
+        baseUrl: m.querySelector('#aiUrl').value.trim(),
+        model: m.querySelector('#aiModel').value.trim(),
+        key: m.querySelector('#aiKey').value.trim(),
+        remember: m.querySelector('#aiRemember').checked
+      };
+    }
+
+    m.querySelector('[data-act="ai-save"]').addEventListener('click', function () {
+      AI.setConfig(collect());
+      toast('AI settings saved.', 'ok');
+      m.remove();
+      if (state.view === 'results') render();
+    });
+    m.querySelector('[data-act="ai-clear"]').addEventListener('click', function () {
+      AI.clearKey();
+      m.querySelector('#aiKey').value = '';
+      toast('API key cleared.', 'ok');
+    });
+    m.querySelector('[data-act="ai-test"]').addEventListener('click', function () {
+      var out = m.querySelector('#aiTestOut');
+      var next = collect();
+      AI.setConfig(next);
+      out.textContent = 'Testing ' + next.model + '…';
+      AI.chat([{ role: 'user', content: 'Reply with exactly: OK' }], { maxTokens: 12 })
+        .then(function (t) { out.innerHTML = '<span class="ok">Connection successful.</span> Response: ' + esc(t.slice(0, 80)); })
+        .catch(function (e) { out.innerHTML = '<span class="bad">Failed: ' + esc(e.message) + '</span>'; });
+    });
+  }
+
+  function confirmModal(title, body, confirmLabel, fn) {
+    var m = openModal('<h2>' + esc(title) + '</h2><p>' + esc(body) + '</p>' +
+      '<div class="modal__actions"><button class="btn btn--ghost" data-act="close-modal">Cancel</button>' +
+      '<button class="btn btn--primary" data-act="do-confirm">' + esc(confirmLabel) + '</button></div>');
+    m.querySelector('[data-act="do-confirm"]').addEventListener('click', function () { m.remove(); fn(); });
+  }
+
+  /* ------------------------------ interaction ---------------------------- */
+
+  function bind() {
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-act]');
+      if (!el) return;
+      var act = el.dataset.act;
+
+      switch (act) {
+        case 'intro': introModal(); break;
+        case 'brand':
+          if (state.view !== 'home') {
+            if (state.view === 'test') {
+              confirmModal('Leave the assessment?', 'Your progress is saved in this browser. You can resume later.', 'Save & exit', function () {
+                clearInterval(timerId); saveSession(); state.view = 'home'; render();
+              });
+              return;
+            }
+            state.view = 'home';
+            render();
+          }
+          window.scrollTo({ top: 0 });
+          break;
+        case 'start': startSession(); break;
+        case 'resume':
+          state.session = loadSession();
+          state.view = 'test';
+          clearInterval(timerId);
+          timerId = setInterval(tick, 1000);
+          render();
+          break;
+        case 'quit':
+          confirmModal('Leave the assessment?', 'Your progress is saved in this browser. You can resume later from the home page.', 'Save & exit', function () {
+            clearInterval(timerId); saveSession(); state.view = 'home'; render();
+          });
+          break;
+        case 'answer': {
+          var id = el.dataset.id;
+          answer(id, parseInt(el.dataset.i, 10));
+          render();
+          break;
+        }
+        case 'skip': {
+          var s = state.session;
+          skip(s.presented[s.index].id);
+          advance();
+          break;
+        }
+        case 'next': advance(); break;
+        case 'prev':
+          if (state.session.index > 0) {
+            state.session.index--;
+            state.session.itemShownAt = Date.now();
+            saveSession();
+            render();
+          }
+          break;
+        case 'jump':
+          state.session.index = parseInt(el.dataset.i, 10);
+          state.session.itemShownAt = Date.now();
+          saveSession();
+          render();
+          break;
+        case 'flag':
+          toggleFlag(state.session.presented[state.session.index].id);
+          break;
+        case 'submit':
+          confirmModal('Submit assessment?', 'Unanswered items are scored as incorrect. You cannot change answers after submitting.', 'Submit', finish);
+          break;
+        case 'print': window.print(); break;
+        case 'ai-settings': aiSettingsModal(); break;
+        case 'ai-debrief': runDebrief(); break;
+        case 'explain': runExplain(el.dataset.id); break;
+        case 'review-filter':
+          state.reviewFilter = el.dataset.f;
+          render();
+          break;
+        case 'close-modal': el.closest('.modal').remove(); break;
+        case 'theme': applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); break;
+        case 'how': document.getElementById('how').scrollIntoView({ behavior: 'smooth' }); break;
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      if (e.target.id === 'chatForm') {
+        e.preventDefault();
+        var input = e.target.querySelector('#chatInput');
+        var q = input.value.trim();
+        if (!q) return;
+        input.value = '';
+        runAsk(q);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (state.view !== 'test' || !state.session) return;
+      var tag = (e.target.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      var s = state.session;
+      var item = s.presented[s.index];
+      if (e.key >= '1' && e.key <= '4') {
+        answer(item.id, parseInt(e.key, 10) - 1);
+        render();
+      } else if (e.key === 'ArrowRight') {
+        advance();
+      } else if (e.key === 'ArrowLeft') {
+        if (s.index > 0) { s.index--; s.itemShownAt = Date.now(); saveSession(); render(); }
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFlag(item.id);
+      }
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+      if (state.view === 'test' && state.session) {
+        saveSession();
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  }
+
+  function advance() {
+    var s = state.session;
+    if (s.index < s.presented.length - 1) {
+      s.index++;
+      s.itemShownAt = Date.now();
+      saveSession();
+      render();
+      return;
+    }
+    if (s.presented.length < TOTAL_ITEMS) {
+      nextItem();
+      s.index = s.presented.length - 1;
+      s.itemShownAt = Date.now();
+      saveSession();
+      render();
+      return;
+    }
+    confirmModal('Submit assessment?', 'You have reached the end of the ' + TOTAL_ITEMS + ' adaptive items. Unanswered items are scored as incorrect.', 'Submit', finish);
+  }
+
+  /* --------------------------------- init -------------------------------- */
+
+  function init() {
+    var theme = 'light';
+    try {
+      theme = localStorage.getItem(THEME_KEY) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) { }
+    applyTheme(theme);
+    state.history = loadHistory();
+    state.reviewFilter = 'all';
+    bind();
+    render();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
